@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AeroChange Manager</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body, html {
+  height: 100%;
+  font-family: 'Segoe UI', sans-serif;
+  overflow: hidden;
+}
+
+/* 🔥 BACKGROUND IMAGE */
+.hero-section {
+  position: relative;
+  min-height: 100vh;
+
+  background-image: url('{{ url_for("static", filename="back1.png") }}');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* 🔵 légère amélioration luminosité */
+  filter: brightness(1.1) contrast(1.05);
+}
+
+/* 🌑 OVERLAY PLUS CLAIR */
+.hero-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgba(6,14,31,0.4),
+    rgba(6,14,31,0.6)
+  );
+  z-index: 1;
+}
+
+/* 🔵 EFFET LUMIÈRE PRO */
+.hero-section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(59,130,246,0.15), transparent 70%);
+  z-index: 2;
+}
+
+/* CONTENU */
+.content-center {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+}
+
+/* LOGO */
+.logo-container {
+  position: relative;
+  margin-bottom: 30px;
+}
+
+/* ORBITS */
+.orbit {
+  position: absolute;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.orbit-outer {
+  width: 260px;
+  height: 260px;
+  border: 1px solid rgba(59,130,246,.4);
+  animation: spin 18s linear infinite;
+}
+
+.orbit-inner {
+  width: 200px;
+  height: 200px;
+  border: 1px solid rgba(59,130,246,.2);
+  animation: spin 12s linear infinite reverse;
+}
+
+@keyframes spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* LOGO IMAGE */
+.logo-wrapper img {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+
+  filter:
+    drop-shadow(0 0 15px #3b82f6)
+    drop-shadow(0 0 40px rgba(59,130,246,0.6));
+
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%,100% {transform: translateY(0);}
+  50% {transform: translateY(-10px);}
+}
+
+/* TEXTE */
+.brand-name {
+  font-size: 50px;
+  font-weight: bold;
+}
+
+.brand-aero {
+  color: #e2e8f0;
+}
+
+.brand-change {
+  color: #3b82f6;
+}
+
+.brand-manager {
+  letter-spacing: 6px;
+  color: #94a3b8;
+  margin-top: 5px;
+}
+
+.tagline {
+  margin-top: 15px;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+
+/* BUTTON */
+.btn {
+  display: inline-block;
+  margin-top: 30px;
+  padding: 12px 40px;
+  border: 2px solid #3b82f6;
+  color: #93c5fd;
+  text-decoration: none;
+  transition: 0.3s;
+}
+
+.btn:hover {
+  background: #3b82f6;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hero-section">
+
+  <div class="content-center">
+
+    <!-- LOGO -->
+    <div class="logo-container">
+      <div class="orbit orbit-outer"></div>
+      <div class="orbit orbit-inner"></div>
+
+      <div class="logo-wrapper">
+        <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Logo">
+      </div>
+    </div>
+
+    <!-- TEXT -->
+    <div class="brand-name">
+      <span class="brand-aero">Aero</span>
+      <span class="brand-change">Change</span>
+    </div>
+
+    <div class="brand-manager">MANAGER</div>
+
+    <div class="tagline">
+      Gérer le changement • Assurer la sécurité • Améliorer la performance
+    </div>
+
+    <!-- BUTTON -->
+    <a href="/login" class="btn">
+      ACCÉDER À L'APPLICATION →
+    </a>
+
+  </div>
+
+</div>
+
+</body>
+</html>

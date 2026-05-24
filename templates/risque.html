@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analyse de Risque — AeroChange SGS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --bg:       #080c10;
+            --bg-2:     #0d1318;
+            --bg-card:  #101820;
+            --bg-glass: rgba(13,19,24,0.92);
+            --border:   rgba(255,255,255,0.06);
+            --border-r: rgba(220,38,38,0.3);
+
+            --red:      #dc2626;
+            --red-d:    #991b1b;
+            --amber:    #d97706;
+            --amber-d:  #92400e;
+            --green:    #16a34a;
+            --green-d:  #14532d;
+            --sky:      #0ea5e9;
+
+            --txt:      #f0f4f8;
+            --txt-2:    #7a90a4;
+            --txt-3:    #3d5266;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--txt);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+            opacity: 0.028;
+        }
+
+        .ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+        .ambient span {
+            position: absolute; border-radius: 50%; filter: blur(130px); opacity: 0.07;
+        }
+        .ambient span:nth-child(1) { width:700px;height:700px;top:-200px;left:-200px;background:var(--red); }
+        .ambient span:nth-child(2) { width:500px;height:500px;bottom:-100px;right:-100px;background:var(--amber); }
+        .ambient span:nth-child(3) { width:400px;height:400px;top:30%;right:20%;background:var(--sky); opacity:0.04; }
+
+        .layout { position: relative; z-index: 1; }
+
+        /* ── NAVBAR ── */
+        .nav {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0.9rem 2rem;
+            background: var(--bg-glass);
+            backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .nav-brand {
+            display: flex; align-items: center; gap: 10px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.4rem; letter-spacing: 0.08em;
+            color: var(--txt); text-decoration: none;
+        }
+        .nav-chip {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em;
+            padding: 3px 10px; border-radius: 3px;
+            background: linear-gradient(135deg, #b8960c, #f5d05a);
+            color: #1a1000;
+        }
+        .nav-links { display: flex; align-items: center; gap: 0.2rem; }
+        .nav-links a {
+            color: var(--txt-2); text-decoration: none;
+            font-size: 0.85rem; font-weight: 500;
+            padding: 0.4rem 0.9rem; border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .nav-links a:hover { color: var(--txt); background: rgba(255,255,255,0.06); }
+        .nav-links a.active { color: var(--red); }
+        .nav-toggle { display: none; background: none; border: none; color: var(--txt); font-size: 1.3rem; cursor: pointer; }
+        @media(max-width:900px){
+            .nav-links{ display:none; }
+            .nav-toggle{ display:block; }
+            .nav-links.open{ display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:var(--bg-glass);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:1rem 2rem; }
+        }
+
+        /* ── HERO ── */
+        .hero {
+            padding: 4rem 2rem 2.5rem;
+            max-width: 1300px; margin: 0 auto;
+            display: grid; grid-template-columns: 1fr auto; align-items: flex-start; gap: 2rem;
+        }
+        @media(max-width:700px){ .hero{ grid-template-columns:1fr; } }
+        .hero-tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em;
+            color: var(--red); text-transform: uppercase; margin-bottom: 0.8rem;
+        }
+        .hero-tag::before { content:''; width:20px;height:2px;background:var(--red);border-radius:2px; }
+        .hero h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 5vw, 4rem); letter-spacing: 0.05em;
+            line-height: 0.95; color: var(--txt);
+        }
+        .hero h1 .accent { color: var(--red); }
+        .hero-sub {
+            margin-top: 0.8rem; color: var(--txt-2);
+            font-size: 0.9rem; line-height: 1.7; max-width: 480px;
+        }
+        .active-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 0.55rem 1.2rem; border-radius: 6px;
+            background: rgba(220,38,38,0.08); border: 1px solid rgba(220,38,38,0.25);
+            font-size: 0.78rem; font-weight: 600; color: var(--red); white-space: nowrap;
+        }
+        .pulse-dot { width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse 2s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.4)} }
+
+        /* ── CONTAINER ── */
+        .container { max-width: 1300px; margin: 0 auto; padding: 0 2rem 4rem; }
+
+        /* ── CARD ── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            position: relative; overflow: hidden;
+        }
+        .card::after {
+            content:''; position:absolute; inset:0; border-radius:16px; pointer-events:none;
+            background: linear-gradient(135deg, rgba(255,255,255,0.025) 0%, transparent 50%);
+        }
+        .card-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.3rem; letter-spacing: 0.06em;
+            color: var(--txt); display: flex; align-items: center; gap: 10px;
+            margin-bottom: 1.75rem;
+        }
+        .card-title i { color: var(--red); }
+
+        /* ── FLASH MESSAGES ── */
+        .flash-msg {
+            display: flex; align-items: flex-start; gap: 1rem;
+            border-radius: 10px; padding: 1rem 1.5rem; margin-bottom: 1.5rem;
+            animation: fadeUp 0.4s ease;
+        }
+        .flash-success {
+            background: rgba(22,163,74,0.07); border: 1px solid rgba(22,163,74,0.25);
+            border-left: 3px solid var(--green);
+        }
+        .flash-success i { color: var(--green); font-size: 1.2rem; flex-shrink: 0; }
+        .flash-error {
+            background: rgba(220,38,38,0.07); border: 1px solid rgba(220,38,38,0.25);
+            border-left: 3px solid var(--red);
+        }
+        .flash-error i { color: var(--red); font-size: 1.2rem; flex-shrink: 0; }
+        .flash-info {
+            background: rgba(14,165,233,0.07); border: 1px solid rgba(14,165,233,0.25);
+            border-left: 3px solid var(--sky);
+        }
+        .flash-info i { color: var(--sky); font-size: 1.2rem; flex-shrink: 0; }
+        .flash-msg span { font-size: 0.85rem; color: var(--txt); line-height: 1.5; }
+
+        /* ── ALERT BOX ── */
+        .alert-box {
+            display: flex; align-items: flex-start; gap: 1rem;
+            background: rgba(220,38,38,0.06); border: 1px solid rgba(220,38,38,0.2);
+            border-left: 3px solid var(--red);
+            border-radius: 10px; padding: 1.2rem 1.5rem; margin-bottom: 1.5rem;
+        }
+        .alert-box i { color: var(--amber); font-size: 1.3rem; flex-shrink: 0; margin-top: 1px; }
+        .alert-box h6 { font-weight: 600; font-size: 0.9rem; color: var(--txt); margin-bottom: 4px; }
+        .alert-box p { font-size: 0.82rem; color: var(--txt-2); line-height: 1.6; }
+
+        /* ── FORM ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 1.25rem;
+            align-items: flex-end;
+        }
+        @media(max-width:900px){ .form-grid{ grid-template-columns:1fr 1fr; } }
+        @media(max-width:600px){ .form-grid{ grid-template-columns:1fr; } }
+
+        .field-label {
+            font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.12em; color: var(--txt-3);
+            margin-bottom: 7px; display: flex; align-items: center; gap: 6px;
+        }
+        .field-label i { color: var(--red); font-size: 0.75rem; }
+        .field-step {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 0.9rem; letter-spacing: 0.1em;
+            color: var(--red); margin-right: 4px;
+        }
+
+        select.inp, input.inp {
+            width: 100%; background: rgba(0,0,0,0.4);
+            border: 1px solid var(--border);
+            border-radius: 8px; padding: 0.7rem 1rem;
+            color: var(--txt); font-family: 'Outfit', sans-serif; font-size: 0.9rem;
+            outline: none; cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234e6278' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+        select.inp:focus, input.inp:focus {
+            border-color: var(--red); box-shadow: 0 0 0 3px rgba(220,38,38,0.12);
+        }
+        select.inp option { background: #101820; }
+
+        .btn-calc {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 0.75rem 1.5rem; border-radius: 8px; border: none; cursor: pointer;
+            font-family: 'Outfit', sans-serif; font-size: 0.875rem; font-weight: 700;
+            background: linear-gradient(135deg, #7f1d1d, var(--red));
+            color: white; white-space: nowrap; height: 44px;
+            transition: all 0.25s; letter-spacing: 0.02em;
+        }
+        .btn-calc:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(220,38,38,0.35); }
+        .btn-calc:disabled { opacity: 0.5; transform: none; cursor: not-allowed; }
+
+        /* ── RESULT PANEL (live JS + serveur) ── */
+        .result-panel {
+            border-radius: 14px; padding: 2rem;
+            border: 2px solid; margin: 1.5rem 0;
+            display: none;
+            animation: fadeUp 0.5s cubic-bezier(.22,1,.36,1);
+        }
+        .result-panel.show {
+            display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: center;
+        }
+        @media(max-width:600px){ .result-panel.show{ grid-template-columns:1fr; } }
+
+        .rp-intolerable { background: rgba(220,38,38,0.07); border-color: var(--red); }
+        .rp-tolerable   { background: rgba(217,119,6,0.07);  border-color: var(--amber); }
+        .rp-acceptable  { background: rgba(22,163,74,0.07);   border-color: var(--green); }
+
+        .rp-changement {
+            font-size: 0.78rem; color: var(--txt-3);
+            margin-bottom: 0.6rem;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .rp-code {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3.5rem; letter-spacing: 0.1em; line-height: 1;
+            display: inline-block; margin-bottom: 0.25rem;
+        }
+        .rp-intolerable .rp-code { color: var(--red); }
+        .rp-tolerable   .rp-code { color: var(--amber); }
+        .rp-acceptable  .rp-code { color: var(--green); }
+
+        .rp-level {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem; letter-spacing: 0.1em; color: var(--txt);
+        }
+        .rp-action { font-size: 0.85rem; color: var(--txt-2); margin-top: 6px; line-height: 1.6; }
+        .rp-icon { font-size: 4rem; text-align: center; }
+        .rp-intolerable .rp-icon { color: var(--red); }
+        .rp-tolerable   .rp-icon { color: var(--amber); }
+        .rp-acceptable  .rp-icon { color: var(--green); }
+
+        /* ── Bouton retour registre ── */
+        .btn-registre {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 0.65rem 1.4rem; border-radius: 8px; border: 1px solid var(--border);
+            font-family: 'Outfit', sans-serif; font-size: 0.85rem; font-weight: 600;
+            color: var(--txt-2); background: rgba(255,255,255,0.04);
+            text-decoration: none; margin-top: 1rem;
+            transition: all 0.2s;
+        }
+        .btn-registre:hover { color: var(--txt); background: rgba(255,255,255,0.08); }
+
+        /* ── MATRIX ── */
+        .matrix-wrap { overflow-x: auto; }
+        .matrix-legend {
+            display: flex; justify-content: center; gap: 2rem; margin-bottom: 1.5rem; flex-wrap: wrap;
+        }
+        .ml-item { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 600; }
+        .ml-dot { width: 12px; height: 12px; border-radius: 3px; }
+        .ml-r { background: var(--red); }
+        .ml-a { background: var(--amber); }
+        .ml-g { background: var(--green); }
+
+        table.matrix {
+            width: 100%; border-collapse: separate; border-spacing: 4px;
+            min-width: 580px;
+        }
+        table.matrix th {
+            background: rgba(0,0,0,0.5);
+            color: var(--txt-2); font-size: 0.75rem; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.08em;
+            padding: 0.8rem 0.6rem; text-align: center;
+            border-radius: 6px;
+        }
+        table.matrix th.row-header {
+            text-align: right; white-space: nowrap; min-width: 160px;
+        }
+        table.matrix td {
+            padding: 1rem 0.5rem; text-align: center;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.4rem; letter-spacing: 0.08em;
+            border-radius: 8px; cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+            position: relative;
+        }
+        table.matrix td:hover {
+            transform: scale(1.12) translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            filter: brightness(1.15);
+            z-index: 5;
+        }
+        table.matrix td.active-cell {
+            transform: scale(1.15) translateY(-4px);
+            box-shadow: 0 0 0 3px white, 0 12px 30px rgba(0,0,0,0.5);
+            z-index: 6;
+        }
+        .td-r { background: linear-gradient(135deg, var(--red-d), var(--red)); color: rgba(255,255,255,0.95); }
+        .td-a { background: linear-gradient(135deg, var(--amber-d), var(--amber)); color: rgba(0,0,0,0.85); }
+        .td-g { background: linear-gradient(135deg, var(--green-d), var(--green)); color: rgba(255,255,255,0.95); }
+
+        .prob-row th { font-size: 0.72rem; padding: 0.6rem 0.8rem; }
+        .prob-num { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; color: var(--txt); display: block; }
+        .prob-lbl { font-size: 0.65rem; color: var(--txt-3); display: block; }
+
+        /* ── INFO GRID ── */
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        @media(max-width:640px){ .info-grid{ grid-template-columns:1fr; } }
+        .info-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.1rem; letter-spacing: 0.06em; color: var(--txt);
+            margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;
+        }
+        .info-title i { color: var(--red); }
+
+        .risk-level-item { margin-bottom: 1.25rem; }
+        .rli-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+        .rli-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+        .rli-name { font-weight: 700; font-size: 0.85rem; }
+        .rli-desc { font-size: 0.8rem; color: var(--txt-2); line-height: 1.65; padding-left: 18px; }
+
+        .step-list { list-style: none; }
+        .step-list li {
+            display: flex; align-items: flex-start; gap: 10px;
+            font-size: 0.85rem; color: var(--txt-2); margin-bottom: 0.7rem; line-height: 1.5;
+        }
+        .step-num { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; color: var(--red); width: 20px; flex-shrink: 0; }
+
+        /* ── FOOTER ── */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 2rem; text-align: center;
+            color: var(--txt-3); font-size: 0.78rem; line-height: 1.8;
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+        .fu { opacity:0; animation:fadeUp 0.5s cubic-bezier(.22,1,.36,1) forwards; }
+        .fu-1{animation-delay:.06s}.fu-2{animation-delay:.12s}.fu-3{animation-delay:.18s}.fu-4{animation-delay:.24s}
+
+        /* ── TOOLTIP ── */
+        table.matrix td::after {
+            content: attr(data-tip);
+            position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+            background: #0d1318; border: 1px solid var(--border);
+            color: var(--txt); font-family: 'Outfit', sans-serif;
+            font-size: 0.7rem; letter-spacing: 0; padding: 4px 8px;
+            border-radius: 5px; white-space: nowrap; pointer-events: none;
+            opacity: 0; transition: opacity 0.2s;
+        }
+        table.matrix td:hover::after { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<div class="ambient"><span></span><span></span><span></span></div>
+
+<div class="layout">
+
+    <!-- NAV -->
+    <nav class="nav">
+        <a class="nav-brand" href="/dashboard">
+            <img src="/static/baba.png" alt="Logo" style="width:40px;height:40px;border-radius:8px;object-fit:contain;border:1px solid rgba(255,255,255,.15);box-shadow:0 2px 10px rgba(52,152,219,.3);">
+            AeroChange Manager
+            <span class="nav-chip">SGS</span>
+        </a>
+        <button class="nav-toggle" onclick="this.nextElementSibling.classList.toggle('open')">
+            <i class="bi bi-list"></i>
+        </button>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}"><i class="bi bi-speedometer2"></i> Tableau de bord</a>
+            <a href="/nouveau"><i class="bi bi-plus-circle"></i> Nouveau</a>
+            <a href="#" class="active"><i class="bi bi-shield-exclamation"></i> Analyse Risque</a>
+            <a href="/pdca"><i class="bi bi-arrow-repeat"></i> PDCA</a>
+            <a href="/registre"><i class="bi bi-archive"></i> Registre</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero">
+        <div>
+            <h1>ANALYSE<br>DE <span class="accent">RISQUE</span></h1>
+            <p class="hero-sub">Évaluation des risques opérationnels selon la matrice MIL-STD-882</p>
+        </div>
+        <div class="active-badge">
+            <div class="pulse-dot"></div>
+            Module de calcul actif
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- ── FLASH MESSAGES ── -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            {% set icon = 'bi-check-circle-fill' if category == 'success' else ('bi-exclamation-circle-fill' if category == 'error' else 'bi-info-circle-fill') %}
+            <div class="flash-msg flash-{{ category }} fu">
+                <i class="bi {{ icon }}"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <!-- ── RÉSULTAT SERVEUR (après POST) ── -->
+        {% if result %}
+        {% set sr_cls   = 'rp-intolerable' if result.niveau == 'INTOLÉRABLE' else ('rp-tolerable' if result.niveau == 'TOLÉRABLE' else 'rp-acceptable') %}
+        {% set sr_icon  = 'bi-shield-slash-fill' if result.niveau == 'INTOLÉRABLE' else ('bi-shield-exclamation' if result.niveau == 'TOLÉRABLE' else 'bi-shield-check-fill') %}
+        {% set sr_color = '#dc2626' if result.niveau == 'INTOLÉRABLE' else ('#d97706' if result.niveau == 'TOLÉRABLE' else '#16a34a') %}
+        <div class="result-panel {{ sr_cls }} show fu" style="margin-bottom:1.5rem;">
+            <div>
+                {% if result.changement_titre %}
+                <div class="rp-changement">
+                    <i class="bi bi-file-earmark-text"></i> {{ result.changement_titre }}
+                </div>
+                {% endif %}
+                <div class="rp-code">{{ result.code }}</div>
+                <div class="rp-level">{{ result.niveau }}</div>
+                <div class="rp-action">
+                    <i class="bi bi-arrow-right" style="margin-right:4px;"></i>
+                    {% if result.niveau == 'INTOLÉRABLE' %}
+                        Action corrective immédiate requise — Arrêt des opérations concernées.
+                    {% elif result.niveau == 'TOLÉRABLE' %}
+                        Mise en place de mesures de contrôle et surveillance renforcée.
+                    {% else %}
+                        Surveillance périodique standard. Procédures normales applicables.
+                    {% endif %}
+                </div>
+                <a href="/registre" class="btn-registre">
+                    <i class="bi bi-archive"></i> Voir dans le registre
+                </a>
+            </div>
+            <div class="rp-icon">
+                <i class="bi {{ sr_icon }}"></i>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ── ALERT INSTRUCTIONS ── -->
+        <div class="alert-box fu">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div>
+                <h6>Instructions d'utilisation</h6>
+                <p>Sélectionnez le changement à évaluer, puis choisissez la gravité et la probabilité. Le résultat est automatiquement enregistré dans le registre. Vous pouvez aussi cliquer directement sur une cellule de la matrice pour pré-remplir les champs.</p>
+            </div>
+        </div>
+
+        <!-- ── CALCULATOR CARD ── -->
+        <div class="card fu fu-1">
+            <div class="card-title"><i class="bi bi-calculator-fill"></i> Calculateur de Risque</div>
+
+            <form method="post" id="riskForm" action="/risque">
+                <div class="form-grid">
+
+                    <!-- Changement -->
+                    <div>
+                        <div class="field-label"><i class="bi bi-search"></i> <span class="field-step">01</span> Changement à évaluer</div>
+                        <select name="change_id" class="inp" id="changeSelect" required>
+                            <option value="">— Choisir un changement —</option>
+                            {% for c in changements %}
+                            {% set display = c.get('titre') or c.get('description') or '—' %}
+                            <option value="{{ c.id }}"
+                                {% if result and result.change_id == c.id|string %}selected{% endif %}>
+                                #{{ c.id }} — {{ display[:50] }}{% if display|length > 50 %}…{% endif %}
+                                ({{ c.get('niveau_risque', 'Non évalué') }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Gravité -->
+                    <div>
+                        <div class="field-label"><i class="bi bi-activity"></i> <span class="field-step">02</span> Gravité du risque</div>
+                        <select name="gravite" class="inp" id="graviteSelect" required>
+                            <option value="" disabled {% if not result %}selected{% endif %}>Sélectionner la gravité</option>
+                            <option value="Catastrophique" {% if result and result.gravite == 'Catastrophique' %}selected{% endif %}>Catastrophique (A)</option>
+                            <option value="Dangereux"      {% if result and result.gravite == 'Dangereux'      %}selected{% endif %}>Dangereux (B)</option>
+                            <option value="Majeur"         {% if result and result.gravite == 'Majeur'         %}selected{% endif %}>Majeur (C)</option>
+                            <option value="Mineur"         {% if result and result.gravite == 'Mineur'         %}selected{% endif %}>Mineur (D)</option>
+                            <option value="Négligeable"    {% if result and result.gravite == 'Négligeable'    %}selected{% endif %}>Négligeable (E)</option>
+                        </select>
+                    </div>
+
+                    <!-- Probabilité -->
+                    <div>
+                        <div class="field-label"><i class="bi bi-graph-up"></i> <span class="field-step">03</span> Probabilité</div>
+                        <select name="probabilite" class="inp" id="probSelect" required>
+                            <option value="" disabled {% if not result %}selected{% endif %}>Sélectionner la probabilité</option>
+                            <option value="Fréquente"              {% if result and result.probabilite == 'Fréquente'              %}selected{% endif %}>Fréquente (5)</option>
+                            <option value="Occasionnel"            {% if result and result.probabilite == 'Occasionnel'            %}selected{% endif %}>Occasionnel (4)</option>
+                            <option value="Éloigné"                {% if result and result.probabilite == 'Éloigné'                %}selected{% endif %}>Éloigné (3)</option>
+                            <option value="Improbable"             {% if result and result.probabilite == 'Improbable'             %}selected{% endif %}>Improbable (2)</option>
+                            <option value="Extrémement Improbable" {% if result and result.probabilite == 'Extrémement Improbable' %}selected{% endif %}>Extrêmement Improbable (1)</option>
+                        </select>
+                    </div>
+
+                    <!-- Bouton -->
+                    <div>
+                        <button type="submit" class="btn-calc" id="calcBtn" style="width:100%">
+                            <i class="bi bi-calculator"></i> Calculer
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- APERÇU LIVE (JS, avant soumission) -->
+            <div id="liveResult" class="result-panel" style="margin-top:1.75rem;">
+                <div>
+                    <div id="rpChangement" class="rp-changement"></div>
+                    <div id="rpCode"   class="rp-code"></div>
+                    <div id="rpLevel"  class="rp-level"></div>
+                    <div id="rpAction" class="rp-action"></div>
+                </div>
+                <div id="rpIcon" class="rp-icon"></div>
+            </div>
+        </div>
+
+        <!-- ── MATRIX CARD ── -->
+        <div class="card fu fu-2">
+            <div class="card-title"><i class="bi bi-grid-3x3-gap-fill"></i> Matrice de Risque</div>
+
+            <div class="matrix-legend">
+                <div class="ml-item"><div class="ml-dot ml-r"></div><span>INTOLÉRABLE</span></div>
+                <div class="ml-item"><div class="ml-dot ml-a"></div><span>TOLÉRABLE</span></div>
+                <div class="ml-item"><div class="ml-dot ml-g"></div><span>ACCEPTABLE</span></div>
+            </div>
+
+            <div class="matrix-wrap">
+                <table class="matrix">
+                    <thead>
+                        <tr>
+                            <th class="row-header">Probabilité \ Gravité</th>
+                            <th>A<br><span style="font-size:.68rem;font-weight:400;letter-spacing:0">Catastrophique</span></th>
+                            <th>B<br><span style="font-size:.68rem;font-weight:400;letter-spacing:0">Dangereux</span></th>
+                            <th>C<br><span style="font-size:.68rem;font-weight:400;letter-spacing:0">Majeur</span></th>
+                            <th>D<br><span style="font-size:.68rem;font-weight:400;letter-spacing:0">Mineur</span></th>
+                            <th>E<br><span style="font-size:.68rem;font-weight:400;letter-spacing:0">Négligeable</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="prob-row">
+                            <th class="row-header"><span class="prob-num">5</span><span class="prob-lbl">Fréquente · Plusieurs fois/an</span></th>
+                            <td class="td-r" data-code="5A" data-tip="INTOLÉRABLE · 5A">5A</td>
+                            <td class="td-r" data-code="5B" data-tip="INTOLÉRABLE · 5B">5B</td>
+                            <td class="td-r" data-code="5C" data-tip="INTOLÉRABLE · 5C">5C</td>
+                            <td class="td-a" data-code="5D" data-tip="TOLÉRABLE · 5D">5D</td>
+                            <td class="td-a" data-code="5E" data-tip="TOLÉRABLE · 5E">5E</td>
+                        </tr>
+                        <tr class="prob-row">
+                            <th class="row-header"><span class="prob-num">4</span><span class="prob-lbl">Occasionnel · Une fois/an</span></th>
+                            <td class="td-r" data-code="4A" data-tip="INTOLÉRABLE · 4A">4A</td>
+                            <td class="td-r" data-code="4B" data-tip="INTOLÉRABLE · 4B">4B</td>
+                            <td class="td-a" data-code="4C" data-tip="TOLÉRABLE · 4C">4C</td>
+                            <td class="td-a" data-code="4D" data-tip="TOLÉRABLE · 4D">4D</td>
+                            <td class="td-a" data-code="4E" data-tip="TOLÉRABLE · 4E">4E</td>
+                        </tr>
+                        <tr class="prob-row">
+                            <th class="row-header"><span class="prob-num">3</span><span class="prob-lbl">Éloigné · Tous les 10 ans</span></th>
+                            <td class="td-r" data-code="3A" data-tip="INTOLÉRABLE · 3A">3A</td>
+                            <td class="td-a" data-code="3B" data-tip="TOLÉRABLE · 3B">3B</td>
+                            <td class="td-a" data-code="3C" data-tip="TOLÉRABLE · 3C">3C</td>
+                            <td class="td-a" data-code="3D" data-tip="TOLÉRABLE · 3D">3D</td>
+                            <td class="td-g" data-code="3E" data-tip="ACCEPTABLE · 3E">3E</td>
+                        </tr>
+                        <tr class="prob-row">
+                            <th class="row-header"><span class="prob-num">2</span><span class="prob-lbl">Improbable · Tous les 100 ans</span></th>
+                            <td class="td-a" data-code="2A" data-tip="TOLÉRABLE · 2A">2A</td>
+                            <td class="td-a" data-code="2B" data-tip="TOLÉRABLE · 2B">2B</td>
+                            <td class="td-a" data-code="2C" data-tip="TOLÉRABLE · 2C">2C</td>
+                            <td class="td-g" data-code="2D" data-tip="ACCEPTABLE · 2D">2D</td>
+                            <td class="td-g" data-code="2E" data-tip="ACCEPTABLE · 2E">2E</td>
+                        </tr>
+                        <tr class="prob-row">
+                            <th class="row-header"><span class="prob-num">1</span><span class="prob-lbl">Extr. improbable · Quasi impossible</span></th>
+                            <td class="td-a" data-code="1A" data-tip="TOLÉRABLE · 1A">1A</td>
+                            <td class="td-g" data-code="1B" data-tip="ACCEPTABLE · 1B">1B</td>
+                            <td class="td-g" data-code="1C" data-tip="ACCEPTABLE · 1C">1C</td>
+                            <td class="td-g" data-code="1D" data-tip="ACCEPTABLE · 1D">1D</td>
+                            <td class="td-g" data-code="1E" data-tip="ACCEPTABLE · 1E">1E</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p style="font-size:0.75rem;color:var(--txt-3);margin-top:1rem;">
+                <i class="bi bi-cursor-fill" style="color:var(--red)"></i>
+                Cliquez sur une cellule pour pré-remplir les champs du calculateur automatiquement.
+            </p>
+        </div>
+
+        <!-- ── INFO CARD ── -->
+        <div class="card fu fu-3">
+            <div class="info-grid">
+                <div>
+                    <div class="info-title"><i class="bi bi-shield-fill-exclamation"></i> Niveaux de Risque</div>
+                    <div class="risk-level-item">
+                        <div class="rli-head"><div class="rli-dot" style="background:var(--red)"></div><span class="rli-name" style="color:var(--red)">INTOLÉRABLE</span></div>
+                        <div class="rli-desc">Risque inacceptable. Nécessite l'arrêt immédiat des opérations et la mise en œuvre de mesures correctives avant toute poursuite d'activité.</div>
+                    </div>
+                    <div class="risk-level-item">
+                        <div class="rli-head"><div class="rli-dot" style="background:var(--amber)"></div><span class="rli-name" style="color:var(--amber)">TOLÉRABLE</span></div>
+                        <div class="rli-desc">Risque acceptable sous contrôle strict. Nécessite des mesures de mitigation actives et une surveillance continue des indicateurs.</div>
+                    </div>
+                    <div class="risk-level-item">
+                        <div class="rli-head"><div class="rli-dot" style="background:var(--green)"></div><span class="rli-name" style="color:var(--green)">ACCEPTABLE</span></div>
+                        <div class="rli-desc">Risque maîtrisé. Peut être accepté avec surveillance minimale et procédures de contrôle standard conformes aux normes SGS.</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="info-title"><i class="bi bi-clipboard-data"></i> Procédure d'Évaluation</div>
+                    <ul class="step-list">
+                        <li><span class="step-num">01</span><span>Sélectionner le changement à évaluer dans la liste</span></li>
+                        <li><span class="step-num">02</span><span>Évaluer la gravité des conséquences potentielles</span></li>
+                        <li><span class="step-num">03</span><span>Estimer la probabilité d'occurrence de l'événement</span></li>
+                        <li><span class="step-num">04</span><span>Calculer le niveau de risque via la matrice MIL-STD-882</span></li>
+                        <li><span class="step-num">05</span><span>Le résultat est automatiquement enregistré dans le registre</span></li>
+                        <li><span class="step-num">06</span><span>Consulter le registre pour voir le risque mis à jour</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            Module d'Analyse de Risque AeroChange — Conforme MIL-STD-882<br>
+            Système de Gestion de la Sécurité · Forces Aériennes
+        </footer>
+    </div>
+</div>
+
+<script>
+/* ── RISK MATRIX DATA ── */
+const MATRIX = {
+    '5A':'INTOLÉRABLE','5B':'INTOLÉRABLE','5C':'INTOLÉRABLE','5D':'TOLÉRABLE','5E':'TOLÉRABLE',
+    '4A':'INTOLÉRABLE','4B':'INTOLÉRABLE','4C':'TOLÉRABLE',  '4D':'TOLÉRABLE','4E':'TOLÉRABLE',
+    '3A':'INTOLÉRABLE','3B':'TOLÉRABLE',  '3C':'TOLÉRABLE',  '3D':'TOLÉRABLE','3E':'ACCEPTABLE',
+    '2A':'TOLÉRABLE',  '2B':'TOLÉRABLE',  '2C':'TOLÉRABLE',  '2D':'ACCEPTABLE','2E':'ACCEPTABLE',
+    '1A':'TOLÉRABLE',  '1B':'ACCEPTABLE', '1C':'ACCEPTABLE', '1D':'ACCEPTABLE','1E':'ACCEPTABLE',
+};
+const PROB_MAP = {
+    'Fréquente':'5','Occasionnel':'4','Éloigné':'3',
+    'Improbable':'2','Extrémement Improbable':'1'
+};
+const GRAV_MAP = {
+    'Catastrophique':'A','Dangereux':'B','Majeur':'C','Mineur':'D','Négligeable':'E'
+};
+const ACTIONS = {
+    'INTOLÉRABLE': 'Action corrective immédiate requise — Arrêt des opérations concernées.',
+    'TOLÉRABLE':   'Mise en place de mesures de contrôle et surveillance renforcée.',
+    'ACCEPTABLE':  'Surveillance périodique standard. Procédures normales applicables.',
+};
+const ICONS = {
+    'INTOLÉRABLE': '<i class="bi bi-shield-slash-fill"></i>',
+    'TOLÉRABLE':   '<i class="bi bi-shield-exclamation"></i>',
+    'ACCEPTABLE':  '<i class="bi bi-shield-check-fill"></i>',
+};
+const CLASSES = {
+    'INTOLÉRABLE': 'rp-intolerable',
+    'TOLÉRABLE':   'rp-tolerable',
+    'ACCEPTABLE':  'rp-acceptable',
+};
+
+const gravSelect   = document.getElementById('graviteSelect');
+const probSelect   = document.getElementById('probSelect');
+const changeSelect = document.getElementById('changeSelect');
+const liveResult   = document.getElementById('liveResult');
+const rpChangement = document.getElementById('rpChangement');
+const rpCode       = document.getElementById('rpCode');
+const rpLevel      = document.getElementById('rpLevel');
+const rpAction     = document.getElementById('rpAction');
+const rpIcon       = document.getElementById('rpIcon');
+
+function computeAndShow() {
+    const g = gravSelect.value;
+    const p = probSelect.value;
+    if (!g || !p) { liveResult.style.display = 'none'; return; }
+
+    const code  = PROB_MAP[p] + GRAV_MAP[g];
+    const level = MATRIX[code] || '—';
+    const cls   = CLASSES[level] || '';
+
+    const selectedOption = changeSelect.options[changeSelect.selectedIndex];
+    const changeText = (selectedOption && selectedOption.value) ? selectedOption.text : '';
+    rpChangement.innerHTML = changeText
+        ? `<i class="bi bi-file-earmark-text"></i> ${changeText}` : '';
+
+    rpCode.textContent  = code;
+    rpLevel.textContent = level;
+    rpAction.innerHTML  = `<i class="bi bi-arrow-right" style="margin-right:4px;"></i>${ACTIONS[level] || ''}`;
+    rpIcon.innerHTML    = ICONS[level] || '';
+
+    liveResult.className = 'result-panel ' + cls;
+    liveResult.style.display = '';
+    liveResult.classList.add('show');
+
+    /* Highlight cellule matrice */
+    document.querySelectorAll('table.matrix td').forEach(td => td.classList.remove('active-cell'));
+    const target = document.querySelector(`td[data-code="${code}"]`);
+    if (target) {
+        target.classList.add('active-cell');
+        target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+}
+
+gravSelect.addEventListener('change', computeAndShow);
+probSelect.addEventListener('change', computeAndShow);
+changeSelect.addEventListener('change', computeAndShow);
+
+/* Clic sur cellule matrice → pré-remplir les selects */
+document.querySelectorAll('table.matrix td').forEach(td => {
+    td.addEventListener('click', function () {
+        const code = this.dataset.code;
+        if (!code) return;
+        const prob = code[0];
+        const grav = code[1];
+        const probRev = Object.fromEntries(Object.entries(PROB_MAP).map(([k,v])=>[v,k]));
+        const gravRev = Object.fromEntries(Object.entries(GRAV_MAP).map(([k,v])=>[v,k]));
+        if (probRev[prob]) probSelect.value = probRev[prob];
+        if (gravRev[grav]) gravSelect.value = gravRev[grav];
+        computeAndShow();
+        document.getElementById('riskForm').scrollIntoView({ behavior:'smooth', block:'center' });
+    });
+});
+
+/* Validation avant soumission */
+document.getElementById('riskForm').addEventListener('submit', function(e) {
+    if (!changeSelect.value) {
+        e.preventDefault();
+        changeSelect.style.borderColor  = 'var(--red)';
+        changeSelect.style.boxShadow    = '0 0 0 3px rgba(220,38,38,0.2)';
+        changeSelect.scrollIntoView({ behavior:'smooth', block:'center' });
+        setTimeout(() => {
+            changeSelect.style.borderColor = '';
+            changeSelect.style.boxShadow   = '';
+        }, 2000);
+        return;
+    }
+    const btn = document.getElementById('calcBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Enregistrement…';
+});
+
+/* Si déjà sélectionnés au chargement (après POST), afficher l'aperçu live aussi */
+if (gravSelect.value && probSelect.value) {
+    computeAndShow();
+}
+
+/* Highlight cellule active si result serveur */
+{% if result %}
+(function(){
+    const code = "{{ result.code }}";
+    document.querySelectorAll('table.matrix td').forEach(td => td.classList.remove('active-cell'));
+    const target = document.querySelector(`td[data-code="${code}"]`);
+    if (target) target.classList.add('active-cell');
+})();
+{% endif %}
+</script>
+</body>
+</html>

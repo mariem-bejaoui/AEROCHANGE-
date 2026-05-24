@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nouveau Changement — AeroChange Manager</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --void:        #020c18;
+            --deep:        #040f1e;
+            --navy:        #071428;
+            --panel:       #0a1a30;
+            --card:        #0d2040;
+            --border:      rgba(0, 180, 255, 0.12);
+            --border-hot:  rgba(0, 180, 255, 0.45);
+            --sky:         #00b4ff;
+            --sky-dim:     rgba(0, 180, 255, 0.15);
+            --teal:        #00e5cc;
+            --gold:        #d4af37;
+            --success:     #00e676;
+            --warning:     #ffb300;
+            --danger:      #ff3d57;
+            --text:        #cce4f7;
+            --text-muted:  #4d7a9e;
+            --text-bright: #eaf4ff;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: var(--void);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── GRID BG ── */
+        body::before {
+            content: "";
+            position: fixed; inset: 0; z-index: 0;
+            background-image:
+                linear-gradient(rgba(0,180,255,.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,180,255,.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        /* ── GLOW ORBS ── */
+        body::after {
+            content: "";
+            position: fixed; inset: 0; z-index: 0;
+            background:
+                radial-gradient(ellipse 50% 40% at 10% 20%, rgba(0,180,255,.07) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 30% at 90% 80%, rgba(0,229,204,.05) 0%, transparent 70%),
+                radial-gradient(ellipse 30% 25% at 50% 50%, rgba(212,175,55,.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            position: sticky; top: 0; z-index: 1000;
+            background: rgba(4,15,30,.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: .9rem 0;
+        }
+        .navbar::after {
+            content: "";
+            position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--sky), var(--teal), transparent);
+            opacity: .5;
+        }
+        .navbar-brand {
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            font-size: 1.15rem;
+            letter-spacing: 2px;
+            color: var(--text-bright) !important;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .brand-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--sky), var(--teal));
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; color: var(--void);
+            box-shadow: 0 0 16px rgba(0,180,255,.4);
+        }
+        .brand-badge {
+            font-family: 'Exo 2', sans-serif;
+            font-size: .6rem; font-weight: 700; letter-spacing: 2px;
+            background: var(--gold);
+            color: #000; padding: .15rem .5rem; border-radius: 3px;
+        }
+        .nav-link {
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 500; font-size: .85rem; letter-spacing: .5px;
+            color: var(--text-muted) !important;
+            padding: .4rem .9rem !important;
+            border-radius: 6px;
+            transition: all .2s;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: var(--sky) !important;
+            background: var(--sky-dim);
+        }
+        .user-chip {
+            display: flex; align-items: center; gap: 10px;
+            background: rgba(0,180,255,.06);
+            border: 1px solid var(--border);
+            border-radius: 25px; padding: .35rem .9rem .35rem .4rem;
+        }
+        .user-ava {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--sky), var(--teal));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: .75rem; color: var(--void);
+        }
+        .user-chip span { font-size: .82rem; font-weight: 600; color: var(--text); }
+
+        /* ── PAGE HERO ── */
+        .page-hero {
+            position: relative; z-index: 1;
+            padding: 3.5rem 0 2.5rem;
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+        }
+        .page-hero::before {
+            content: "";
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--sky), var(--teal), var(--gold), var(--sky));
+            background-size: 200%;
+            animation: shimmer 4s linear infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+        .hero-label {
+            font-family: 'Orbitron', monospace;
+            font-size: .65rem; font-weight: 700; letter-spacing: 4px;
+            color: var(--sky); text-transform: uppercase;
+            margin-bottom: .75rem;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .hero-label::before {
+            content: ""; width: 30px; height: 1px; background: var(--sky);
+        }
+        .hero-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.2rem; font-weight: 900; letter-spacing: 1px;
+            color: var(--text-bright);
+            line-height: 1.15;
+        }
+        .hero-title span {
+            background: linear-gradient(90deg, var(--sky), var(--teal));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .hero-sub {
+            color: var(--text-muted); font-size: .9rem; margin-top: .75rem;
+        }
+        .hero-stat {
+            background: rgba(0,180,255,.06);
+            border: 1px solid var(--border);
+            border-radius: 10px; padding: .8rem 1.2rem;
+            text-align: center;
+        }
+        .hero-stat-val {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.4rem; font-weight: 700; color: var(--sky);
+        }
+        .hero-stat-lbl { font-size: .7rem; color: var(--text-muted); letter-spacing: 1px; margin-top: .2rem; }
+
+        /* ── MAIN WRAPPER ── */
+        .main-wrapper {
+            position: relative; z-index: 1;
+            max-width: 960px; margin: 0 auto;
+            padding: 2.5rem 1rem 4rem;
+        }
+
+        /* ── INFO BANNER ── */
+        .info-banner {
+            background: rgba(0,180,255,.05);
+            border: 1px solid rgba(0,180,255,.2);
+            border-left: 3px solid var(--sky);
+            border-radius: 10px;
+            padding: 1rem 1.4rem;
+            display: flex; align-items: center; gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .info-banner i { font-size: 1.4rem; color: var(--sky); flex-shrink: 0; }
+        .info-banner p { margin: 0; font-size: .85rem; color: var(--text-muted); line-height: 1.5; }
+        .info-banner strong { color: var(--text); }
+
+        /* ── FORM CARD ── */
+        .form-card {
+            background: rgba(10,26,48,.75);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        .form-card::before {
+            content: "";
+            position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--sky), transparent);
+            opacity: .5;
+        }
+        .form-card-header {
+            background: rgba(0,20,40,.5);
+            border-bottom: 1px solid var(--border);
+            padding: 1.1rem 1.8rem;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .card-header-icon {
+            width: 34px; height: 34px;
+            background: var(--sky-dim);
+            border: 1px solid var(--border-hot);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--sky); font-size: .95rem;
+            flex-shrink: 0;
+        }
+        .form-card-header h5 {
+            font-family: 'Orbitron', monospace;
+            font-size: .82rem; font-weight: 700; letter-spacing: 1.5px;
+            color: var(--text-bright); margin: 0; text-transform: uppercase;
+        }
+        .form-card-header small {
+            font-size: .72rem; color: var(--text-muted); margin-left: auto;
+        }
+        .form-card-body { padding: 1.8rem; }
+
+        /* ── FORM ELEMENTS ── */
+        .field-group { margin-bottom: 1.4rem; }
+        .field-label {
+            font-size: .75rem; font-weight: 700; letter-spacing: 1px;
+            color: var(--text-muted); text-transform: uppercase;
+            margin-bottom: .5rem; display: flex; align-items: center; gap: 6px;
+        }
+        .field-label.required::after {
+            content: "REQ";
+            font-size: .55rem; padding: .1rem .35rem; border-radius: 3px;
+            background: rgba(255,61,87,.15); color: var(--danger);
+            border: 1px solid rgba(255,61,87,.3); letter-spacing: .5px;
+        }
+        .field-input {
+            width: 100%;
+            background: rgba(2,12,24,.6);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-bright);
+            padding: .75rem 1rem;
+            font-family: 'Exo 2', sans-serif;
+            font-size: .9rem;
+            transition: all .25s;
+            outline: none;
+        }
+        .field-input::placeholder { color: var(--text-muted); font-size: .85rem; }
+        .field-input:focus {
+            border-color: var(--sky);
+            background: rgba(0,180,255,.04);
+            box-shadow: 0 0 0 3px rgba(0,180,255,.08), 0 0 20px rgba(0,180,255,.06);
+        }
+        .field-input option {
+            background: var(--panel); color: var(--text);
+        }
+        textarea.field-input { resize: vertical; min-height: 100px; line-height: 1.6; }
+
+        /* ── FIELD ROW ── */
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+        .field-row.triple {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        /* ── DIVIDER ── */
+        .section-divider {
+            display: flex; align-items: center; gap: 1rem;
+            margin: .5rem 0 1.4rem;
+        }
+        .section-divider span {
+            font-size: .7rem; font-weight: 700; letter-spacing: 2px;
+            color: var(--teal); text-transform: uppercase; white-space: nowrap;
+        }
+        .section-divider::before, .section-divider::after {
+            content: ""; flex: 1; height: 1px;
+            background: linear-gradient(90deg, var(--border), rgba(0,229,204,.2));
+        }
+
+        /* ── SUBMIT ZONE ── */
+        .submit-zone {
+            display: flex; gap: 1rem; align-items: center;
+            padding: 1.5rem 1.8rem;
+            background: rgba(0,10,20,.4);
+            border-top: 1px solid var(--border);
+        }
+        .btn-submit {
+            flex: 1;
+            background: linear-gradient(135deg, #0077cc, var(--sky), var(--teal));
+            background-size: 200%;
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-family: 'Orbitron', monospace;
+            font-size: .8rem; font-weight: 700; letter-spacing: 1.5px;
+            padding: .9rem 2rem;
+            cursor: pointer;
+            transition: all .3s;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            text-transform: uppercase;
+        }
+        .btn-submit:hover {
+            background-position: right;
+            box-shadow: 0 0 30px rgba(0,180,255,.35), 0 8px 24px rgba(0,0,0,.4);
+            transform: translateY(-2px);
+        }
+        .btn-back {
+            background: rgba(255,255,255,.04);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-muted);
+            font-family: 'Exo 2', sans-serif;
+            font-size: .85rem; font-weight: 600;
+            padding: .9rem 1.5rem;
+            cursor: pointer;
+            transition: all .25s;
+            text-decoration: none;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .btn-back:hover {
+            border-color: rgba(255,255,255,.2);
+            color: var(--text-bright);
+            background: rgba(255,255,255,.07);
+        }
+
+        /* ── PROCESS STEPS ── */
+        .steps-card {
+            background: rgba(10,26,48,.6);
+            border: 1px solid var(--border);
+            border-radius: 14px; padding: 1.5rem 1.8rem;
+            position: relative; overflow: hidden;
+        }
+        .steps-card::before {
+            content: "";
+            position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--teal), transparent);
+            opacity: .5;
+        }
+        .steps-title {
+            font-family: 'Orbitron', monospace;
+            font-size: .75rem; font-weight: 700; letter-spacing: 2px;
+            color: var(--teal); text-transform: uppercase; margin-bottom: 1.2rem;
+        }
+        .step-item {
+            display: flex; align-items: flex-start; gap: 1rem;
+            padding: .75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .step-item:last-child { border-bottom: none; }
+        .step-num {
+            width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Orbitron', monospace; font-size: .7rem; font-weight: 700;
+            background: var(--sky-dim); color: var(--sky);
+            border: 1px solid rgba(0,180,255,.3);
+        }
+        .step-content strong { display: block; font-size: .85rem; color: var(--text-bright); margin-bottom: .15rem; }
+        .step-content span { font-size: .78rem; color: var(--text-muted); line-height: 1.4; }
+
+        /* ── ANIMATIONS ── */
+        .fade-up {
+            opacity: 0; transform: translateY(20px);
+            animation: fadeUp .5s ease forwards;
+        }
+        .fade-up:nth-child(1) { animation-delay: .05s; }
+        .fade-up:nth-child(2) { animation-delay: .12s; }
+        .fade-up:nth-child(3) { animation-delay: .19s; }
+        .fade-up:nth-child(4) { animation-delay: .26s; }
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 700px) {
+            .field-row, .field-row.triple { grid-template-columns: 1fr; }
+            .hero-title { font-size: 1.5rem; }
+            .submit-zone { flex-direction: column; }
+            .btn-submit, .btn-back { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="/dashboard">
+            <img src="/static/baba.png" alt="TAF" style="width:40px;height:40px;border-radius:8px;object-fit:contain;border:1px solid rgba(255,255,255,.15);box-shadow:0 2px 10px rgba(52,152,219,.3);">
+           
+            Aerochange Manager 
+            <span class="brand-badge"></span>
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav" style="color:var(--sky)">
+            <i class="bi bi-list fs-4"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+                <li class="nav-item"><a class="nav-link"href="{{ url_for('dashboard') }}"><i class="bi bi-speedometer2"></i> Tableau de bord </a></li>
+                <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-plus-circle"></i>Nouveau</a></li>
+                
+                <li class="nav-item"><a class="nav-link" href="/risque"><i class="bi bi-exclamation-triangle"></i>Risque</a></li>
+                <li class="nav-item"><a class="nav-link" href="/pdca"><i class="bi bi-arrow-repeat"></i> PDCA</a></li>
+                <li class="nav-item"><a class="nav-link" href="/registre"><i class="bi bi-archive"></i>Registre</a></li>
+                <li class="nav-item ms-2">
+                  
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<div class="page-hero">
+    <div class="container">
+        <div class="row align-items-center gy-3">
+            <div class="col-lg-8">
+                <div class="hero-label">Système de Gestion de Sécurité</div>
+                <h1 class="hero-title">Enregistrement d'un<br><span>Nouveau Changement</span></h1>
+                <p class="hero-sub">Complétez tous les champs requis pour initier le processus de gestion du changement.</p>
+            </div>
+            <div class="col-lg-4">
+                <div class="d-flex gap-2 justify-content-lg-end">
+                    <div class="hero-stat">
+                        <div class="hero-stat-val">SGS</div>
+                        <div class="hero-stat-lbl">PROTOCOLE</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="hero-stat-val" id="liveDate">—</div>
+                        <div class="hero-stat-lbl">DATE</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="main-wrapper">
+
+    <!-- Info banner -->
+    <div class="info-banner fade-up">
+        <i class="bi bi-shield-check"></i>
+        <p><strong>Procédure sécurisée.</strong> Les champs marqués <span style="color:var(--danger);font-weight:700;">REQ</span> sont obligatoires. Ce formulaire initie un cycle complet de gestion du changement aéronautique incluant l'évaluation des risques et le suivi PDCA.</p>
+    </div>
+
+    <form method="POST" action="/nouveau" id="mainForm">
+
+        <!-- ── BLOC 1 : Description ── -->
+        <div class="form-card fade-up">
+            <div class="form-card-header">
+                <div class="card-header-icon"><i class="bi bi-file-earmark-text"></i></div>
+                <h5>Description du Changement</h5>
+                <small>SECTION 01 / 03</small>
+            </div>
+            <div class="form-card-body">
+                <div class="field-group">
+                    <label class="field-label required">
+                        <i class="bi bi-card-heading"></i> Titre du changement
+                    </label>
+                    <input type="text" class="field-input" name="titre" required
+                           placeholder="Ex : Mise à jour système de navigation F-16…">
+                </div>
+
+                <div class="section-divider"><span>Détails</span></div>
+
+                <div class="field-group">
+                    <label class="field-label required">
+                        <i class="bi bi-journal-text"></i> Description détaillée
+                    </label>
+                    <textarea class="field-input" name="description" rows="5" required
+                              placeholder="Décrivez précisément le changement : objectifs, contexte opérationnel, portée technique…"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── BLOC 2 : Classification ── -->
+        <div class="form-card fade-up">
+            <div class="form-card-header">
+                <div class="card-header-icon" style="background:rgba(0,229,204,.1);border-color:rgba(0,229,204,.3);color:var(--teal);">
+                    <i class="bi bi-tags"></i>
+                </div>
+                <h5>Classification & Affectation</h5>
+                <small>SECTION 02 / 03</small>
+            </div>
+            <div class="form-card-body">
+                <div class="field-row">
+                    <div class="field-group">
+                        <label class="field-label required">
+                            <i class="bi bi-diagram-3"></i> Type de changement
+                        </label>
+                        <select class="field-input" name="type" required>
+                            <option value="" disabled selected>— Sélectionner —</option>
+                            <option value="Technologique">Technologique</option>
+                            <option value="Organisationnel">Organisationnel</option>
+                            <option value="Opérationnel">Opérationnel</option>
+                            <option value="Infrastructure">Infrastructure</option>
+                            <option value="Formation">Formation</option>
+                            <option value="Réglementaire">Réglementaire</option>
+                            <option value="Humain">Ressources Humaines </option>
+                            <option value="Environnemental">Environnemental</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label required">
+                            <i class="bi bi-building"></i> Unité Aérienne concernée 
+                        </label>
+                        <select class="field-input" name="unite" required>
+                            <option value="" disabled selected>— Sélectionner —</option>
+                            <option value="Unité 11">Unité 11ème</option>
+                            <option value="Unité 12">Unité 12ème</option>
+                            <option value="Unité 13">Unité 13ème</option>
+                            <option value="Unité 14">Unité 14ème</option>
+                            <option value="Unité 15">Unité 15ème</option>
+                            <option value="Unité 21">Unité 21ème</option>
+                            <option value="Unité 31">Unité 31ème</option>
+                            <option value="Unité 32">Unité 32ème</option>
+                            <option value="Unité 33">Unité 33ème</option>
+                            <option value="Unité 34">Unité 34ème</option>
+                            <option value="Unité 35">Unité 35ème</option>
+                            <option value="Unité 36">Unité 36ème</option>
+                            <option value="Unité 37">Unité 37ème</option>
+                            <option value="Unité 41">Unité 41ème</option>
+                            <option value="Unité 42">Unité 42ème</option>
+                            <option value="Unité 51">Unité 51ème</option>
+                            <option value="Unité 52">Unité 52ème</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field-row">
+                    <div class="field-group">
+                        <label class="field-label required">
+                            <i class="bi bi-geo-alt-fill"></i> Base Aérienne concernée 
+                        </label>
+                        <select class="field-input" name="base" required>
+                            <option value="" disabled selected>— Sélectionner —</option>
+                            <option value="BAG">BAG</option>
+                            <option value="BAGF">BAGF</option>
+                            <option value="BAEA">BAEA</option>
+                            <option value="BAK">BAK</option>
+                            <option value="BASA">BASA</option>
+                            <option value="BAS">BAS</option>
+                            <option value="BAR">BAR</option>
+                            <option value="BAR">BAJK</option>
+                            <option value="BAR">BAKE</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label required">
+                            <i class="bi bi-person-badge"></i> Responsable du changement
+                        </label>
+                        <input type="text" class="field-input" name="responsable" required
+                               placeholder="Nom et grade du responsable">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── BLOC 3 : Informations complémentaires ── -->
+        <div class="form-card fade-up">
+            <div class="form-card-header">
+                <div class="card-header-icon" style="background:rgba(212,175,55,.08);border-color:rgba(212,175,55,.25);color:var(--gold);">
+                    <i class="bi bi-info-square"></i>
+                </div>
+                <h5>Informations Complémentaires</h5>
+                <small>SECTION 03 / 03</small>
+            </div>
+            <div class="form-card-body">
+                <div class="field-row">
+                    <div class="field-group">
+                        <label class="field-label">
+                            <i class="bi bi-calendar-event"></i> Date d'implémentation prévue
+                        </label>
+                        <input type="date" class="field-input" name="date_implementation" id="dateImpl">
+                    </div>
+                    
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">
+                        <i class="bi bi-chat-text"></i> Justification du changement
+                    </label>
+                    <textarea class="field-input" name="justification" rows="4"
+                              placeholder="Expliquez les raisons, les bénéfices attendus et l'impact opérationnel de ce changement…"></textarea>
+                </div>
+            </div>
+
+            <!-- SUBMIT -->
+            <div class="submit-zone">
+                <a href="/registre" class="btn-back">
+                    <i class="bi bi-arrow-left"></i> Retour
+                </a>
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <i class="bi bi-send-check-fill"></i>
+                    Enregistrer le Changement
+                </button>
+            </div>
+        </div>
+
+    </form>
+
+    <!-- ── Process steps ── -->
+    <div class="steps-card fade-up">
+        <div class="steps-title"><i class="bi bi-arrow-right-circle me-2"></i>Processus après enregistrement</div>
+        <div class="step-item">
+            <div class="step-num">01</div>
+            <div class="step-content">
+                <strong>Évaluation des risques SGS</strong>
+                <span>L'équipe de sécurité analyse l'impact et attribue un niveau de risque (Acceptable / Tolérable / Intolérable).</span>
+            </div>
+        
+        <div class="step-item">
+            <div class="step-num">02</div>
+            <div class="step-content">
+                <strong>Initialisation du cycle PDCA</strong>
+                <span>Un cycle Planifier–Déployer–Contrôler–Agir est ouvert pour assurer le suivi opérationnel.</span>
+            </div>
+        </div>
+        <div class="step-item">
+            <div class="step-num">03</div>
+            <div class="step-content">
+                <strong>Clôture et archivage</strong>
+                <span>Une fois toutes les phases approuvées, le changement est clôturé et archivé dans le registre SGS.</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    /* ── Date en direct ── */
+    const liveDate = document.getElementById('liveDate');
+    const now = new Date();
+    liveDate.textContent = now.toLocaleDateString('fr-FR', { day:'2-digit', month:'short' }).toUpperCase();
+
+    /* ── Date implémentation par défaut (+7j) ── */
+    const dateImpl = document.getElementById('dateImpl');
+    const nextWeek = new Date();
+    nextWeek.setDate(nextWeek.getDate() + 7);
+    dateImpl.value = nextWeek.toISOString().split('T')[0];
+    dateImpl.min   = new Date().toISOString().split('T')[0];
+
+    /* ── Validation & submit ── */
+    document.getElementById('mainForm').addEventListener('submit', function(e) {
+        const required = this.querySelectorAll('[required]');
+        let valid = true;
+
+        required.forEach(f => {
+            f.style.borderColor = '';
+            if (!f.value.trim()) {
+                valid = false;
+                f.style.borderColor = 'var(--danger)';
+                f.style.boxShadow = '0 0 0 3px rgba(255,61,87,.12)';
+                f.addEventListener('input', () => {
+                    f.style.borderColor = '';
+                    f.style.boxShadow = '';
+                }, { once: true });
+            }
+        });
+
+        if (!valid) {
+            e.preventDefault();
+            const first = this.querySelector('[required][style*="danger"]');
+            if (first) first.scrollIntoView({ behavior:'smooth', block:'center' });
+            return;
+        }
+
+        const btn = document.getElementById('submitBtn');
+        btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Enregistrement…';
+        btn.disabled = true;
+        btn.style.opacity = '.7';
+    });
+
+    /* ── Focus glow ── */
+    document.querySelectorAll('.field-input').forEach(inp => {
+        inp.addEventListener('focus', () => inp.closest('.field-group')?.classList.add('active'));
+        inp.addEventListener('blur',  () => inp.closest('.field-group')?.classList.remove('active'));
+    });
+</script>
+</body>
+</html>

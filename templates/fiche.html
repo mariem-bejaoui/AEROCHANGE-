@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiche #{{ data.id }} — AeroChange SGS</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy:    #001629;
+            --navy2:   #002244;
+            --navy3:   #003366;
+            --accent:  #1F618D;
+            --sky:     #3498DB;
+            --teal:    #1ABC9C;
+            --success: #27AE60;
+            --warning: #F39C12;
+            --danger:  #C0392B;
+            --pp: #3498DB;
+            --pd: #2ECC71;
+            --pc: #F39C12;
+            --pa: #9B59B6;
+            --text:    #dce8f5;
+            --muted:   #7fa8cc;
+            --border:  rgba(31,97,141,0.22);
+            --card:    rgba(0,26,51,0.72);
+            --card2:   rgba(0,18,40,0.6);
+        }
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: var(--navy);
+            color: var(--text);
+            min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse 80% 45% at 10% 5%,  rgba(31,97,141,.16) 0%, transparent 60%),
+                radial-gradient(ellipse 55% 30% at 90% 95%, rgba(155,89,182,.07) 0%, transparent 50%);
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+            border-bottom: 1px solid var(--border);
+            padding: .8rem 0;
+        }
+        .navbar-brand {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700; font-size: 1.45rem; letter-spacing: .8px;
+        }
+        .btn-back {
+            background: rgba(52,152,219,.12); color: var(--sky);
+            border: 1px solid rgba(52,152,219,.3); border-radius: 8px;
+            padding: .4rem 1rem; font-size: .83rem; font-weight: 600;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+            transition: all .2s;
+        }
+        .btn-back:hover { background: rgba(52,152,219,.25); color: #fff; }
+
+        /* ── PAGE HEADER ── */
+        .page-header {
+            background: linear-gradient(135deg, var(--navy2) 0%, var(--navy3) 100%);
+            padding: 1.8rem 0 1.5rem;
+            border-bottom: 1px solid var(--border);
+            position: relative; overflow: hidden;
+        }
+        .page-header::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--sky), var(--teal), var(--pa));
+        }
+        .page-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.75rem; font-weight: 700; letter-spacing: .8px;
+            background: linear-gradient(90deg, #fff 40%, var(--sky));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .fiche-id-badge {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.05rem; font-weight: 700; letter-spacing: .5px;
+            background: rgba(52,152,219,.12); color: var(--sky);
+            border: 1px solid rgba(52,152,219,.3); border-radius: 25px;
+            padding: .4rem 1.2rem; display: inline-flex; align-items: center; gap: 6px;
+        }
+
+        /* ── STATUS BAR ── */
+        .status-bar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.4rem;
+            margin-bottom: 1.8rem;
+            display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center;
+            backdrop-filter: blur(6px);
+        }
+        .status-item { display: flex; align-items: center; gap: 8px; font-size: .85rem; }
+        .status-item strong { color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .5px; }
+
+        /* ── BADGES ── */
+        .sbadge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: .22rem .7rem; border-radius: 20px;
+            font-size: .74rem; font-weight: 700; border: 1px solid;
+        }
+        .sb-approved { background: rgba(39,174,96,.15);  color: #2ecc71; border-color: rgba(39,174,96,.3); }
+        .sb-progress { background: rgba(52,152,219,.15); color: var(--sky); border-color: rgba(52,152,219,.3); }
+        .sb-waiting  { background: rgba(243,156,18,.15); color: var(--warning); border-color: rgba(243,156,18,.3); }
+        .sb-rejected { background: rgba(192,57,43,.15);  color: #e74c3c; border-color: rgba(192,57,43,.3); }
+        .sb-closed   { background: rgba(108,117,125,.15);color: #adb5bd; border-color: rgba(108,117,125,.3); }
+        .sb-low  { background: rgba(39,174,96,.15);  color: #2ecc71; border-color: rgba(39,174,96,.3); }
+        .sb-med  { background: rgba(243,156,18,.15); color: var(--warning); border-color: rgba(243,156,18,.3); }
+        .sb-high { background: rgba(192,57,43,.15);  color: #e74c3c; border-color: rgba(192,57,43,.3); }
+        .sb-none { background: rgba(108,117,125,.15);color: #adb5bd; border-color: rgba(108,117,125,.3); }
+
+        /* ── SECTION CARDS ── */
+        .section-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.6rem 1.8rem;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(5px);
+        }
+        .section-card-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem; font-weight: 700; letter-spacing: .6px;
+            text-transform: uppercase; color: var(--sky);
+            margin-bottom: 1.2rem;
+            display: flex; align-items: center; gap: 9px;
+            padding-bottom: .7rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* ── FIELD BLOCKS ── */
+        .field-block { margin-bottom: 1rem; }
+        .field-label {
+            font-size: .72rem; text-transform: uppercase; letter-spacing: .5px;
+            color: var(--muted); margin-bottom: .3rem; font-weight: 600;
+            display: flex; align-items: center; gap: 5px;
+        }
+        .field-value {
+            background: rgba(0,0,0,.25);
+            border: 1px solid rgba(255,255,255,.06);
+            border-radius: 8px; padding: .55rem .85rem;
+            font-size: .9rem; color: var(--text);
+            min-height: 38px; display: flex; align-items: center;
+        }
+        .field-value.multiline {
+            display: block; line-height: 1.65;
+            white-space: pre-wrap; max-height: 150px; overflow-y: auto;
+            padding: .7rem .9rem;
+        }
+        .field-value.empty { color: var(--muted); font-style: italic; }
+
+        .fields-row { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
+
+        /* ── JUSTIFICATION ── */
+        .justif-box {
+            background: rgba(243,156,18,.07);
+            border: 1px solid rgba(243,156,18,.25);
+            border-left: 4px solid var(--warning);
+            border-radius: 10px; padding: 1rem 1.2rem;
+            font-size: .9rem; line-height: 1.65;
+            white-space: pre-wrap; color: var(--text);
+        }
+        .justif-box.empty { color: var(--muted); font-style: italic; }
+
+        /* ══════════════════════════════════
+           CYCLE PDCA
+        ══════════════════════════════════ */
+        .pdca-section-card {
+            background: var(--card);
+            border: 1px solid rgba(155,89,182,.25);
+            border-radius: 14px;
+            padding: 1.6rem 1.8rem;
+            backdrop-filter: blur(5px);
+            position: relative; overflow: hidden;
+            height: calc(100% - 0px);
+            display: flex;
+            flex-direction: column;
+        }
+        .pdca-section-card::before {
+            content: "";
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--pp), var(--pd), var(--pc), var(--pa));
+        }
+        .pdca-section-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem; font-weight: 700; letter-spacing: .6px;
+            text-transform: uppercase; color: #b07fd4;
+            margin-bottom: 1rem;
+            display: flex; align-items: center; justify-content: space-between;
+            padding-bottom: .7rem;
+            border-bottom: 1px solid rgba(155,89,182,.2);
+            flex-wrap: wrap; gap: .5rem;
+        }
+
+        /* Progress */
+        .pdca-progress {
+            height: 7px; border-radius: 4px;
+            background: rgba(255,255,255,.07); overflow: hidden;
+            margin-bottom: 1.4rem;
+        }
+        .pdca-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--pp), var(--pd), var(--pc), var(--pa));
+            transition: width .5s ease;
+        }
+
+        /* Phase cards in 2×2 grid */
+        .pdca-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+            flex: 1;
+        }
+        .pdca-phase-card {
+            border-radius: 12px;
+            padding: 1.1rem 1.2rem;
+            position: relative; overflow: hidden;
+            border: 1px solid;
+            transition: transform .2s, box-shadow .2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .pdca-phase-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+        .pdca-phase-card::before {
+            content: "";
+            position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+        }
+
+        .pcard-P { background: rgba(52,152,219,.08);  border-color: rgba(52,152,219,.22); }
+        .pcard-P::before { background: var(--pp); }
+        .pcard-D { background: rgba(46,204,113,.08);  border-color: rgba(46,204,113,.22); }
+        .pcard-D::before { background: var(--pd); }
+        .pcard-C { background: rgba(243,156,18,.08);  border-color: rgba(243,156,18,.22); }
+        .pcard-C::before { background: var(--pc); }
+        .pcard-A { background: rgba(155,89,182,.08);  border-color: rgba(155,89,182,.22); }
+        .pcard-A::before { background: var(--pa); }
+
+        /* Phase header */
+        .phase-card-head {
+            display: flex; align-items: center;
+            justify-content: space-between;
+            margin-bottom: .8rem; gap: .4rem; flex-wrap: wrap;
+        }
+        .phase-card-name {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: .95rem; font-weight: 700; letter-spacing: .4px;
+            display: flex; align-items: center; gap: 7px;
+        }
+        .phase-icon-sm {
+            width: 28px; height: 28px; border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: .85rem; flex-shrink: 0;
+        }
+        .pi-P { background: rgba(52,152,219,.2);  color: var(--pp); }
+        .pi-D { background: rgba(46,204,113,.2);  color: var(--pd); }
+        .pi-C { background: rgba(243,156,18,.2);  color: var(--pc); }
+        .pi-A { background: rgba(155,89,182,.2);  color: var(--pa); }
+
+        /* Phase status badge */
+        .psbadge {
+            display: inline-flex; align-items: center; gap: 3px;
+            font-size: .68rem; font-weight: 700; padding: .15rem .5rem;
+            border-radius: 4px;
+        }
+        .psb-approved { background: rgba(39,174,96,.2);  color: #2ecc71; }
+        .psb-progress  { background: rgba(243,156,18,.2); color: #f39c12; }
+        .psb-waiting   { background: rgba(108,117,125,.2);color: #adb5bd; }
+        .psb-rejected  { background: rgba(192,57,43,.2);  color: #e74c3c; }
+
+        /* Phase text content */
+        .phase-separator {
+            height: 1px; background: rgba(255,255,255,.06);
+            margin: .6rem 0;
+        }
+        .phase-text-label {
+            font-size: .67rem; text-transform: uppercase; letter-spacing: .4px;
+            color: var(--muted); margin-bottom: .3rem; font-weight: 600;
+        }
+        .phase-text-value {
+            font-size: .82rem; color: var(--text); line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-y: auto;
+            background: rgba(0,0,0,.15); border-radius: 6px;
+            padding: .45rem .65rem; border: 1px solid rgba(255,255,255,.04);
+            flex: 1;
+        }
+        .phase-text-value.empty { color: var(--muted); font-style: italic; }
+
+        /* Cloture banner */
+        .cloture-banner {
+            background: rgba(39,174,96,.1);
+            border: 1px solid rgba(39,174,96,.3);
+            border-radius: 10px; padding: .8rem 1.1rem;
+            color: #2ecc71; font-weight: 600; font-size: .85rem;
+            display: flex; align-items: center; gap: 9px;
+            margin-bottom: 1rem;
+        }
+        .cloture-banner.locked {
+            background: rgba(192,57,43,.1);
+            border-color: rgba(192,57,43,.3);
+            color: #e74c3c;
+        }
+
+        /* No PDCA */
+        .no-pdca-box {
+            text-align: center; padding: 2rem 1rem; color: var(--muted);
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+        }
+        .no-pdca-box i { font-size: 2.5rem; opacity: .3; display: block; margin-bottom: .8rem; }
+
+        /* ── ACTION BUTTONS ── */
+        .btn-act {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: .6rem 1.4rem; border-radius: 9px;
+            font-size: .85rem; font-weight: 700;
+            text-decoration: none; transition: all .25s; border: none; cursor: pointer;
+        }
+        .btn-primary-act {
+            background: linear-gradient(135deg, var(--navy3), var(--accent));
+            color: #fff;
+        }
+        .btn-primary-act:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,51,102,.4); color: #fff; }
+        .btn-secondary-act { background: rgba(108,117,125,.2); color: #ccc; border: 1px solid rgba(255,255,255,.1); }
+        .btn-secondary-act:hover { background: rgba(108,117,125,.35); color: #fff; }
+        .btn-pdca-act { background: linear-gradient(135deg, #5a32a3, #9b59b6); color: #fff; }
+        .btn-pdca-act:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(155,89,182,.35); color: #fff; }
+        .btn-warning-act { background: linear-gradient(135deg, #d68910, var(--warning)); color: #fff; }
+        .btn-warning-act:hover { transform: translateY(-2px); color: #fff; }
+        .btn-success-act { background: linear-gradient(135deg, #1e8449, var(--success)); color: #fff; }
+        .btn-success-act:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(39,174,96,.35); color: #fff; }
+        .btn-print-act { background: rgba(52,152,219,.15); color: var(--sky); border: 1px solid rgba(52,152,219,.3); }
+        .btn-print-act:hover { background: rgba(52,152,219,.3); color: #fff; }
+
+        /* ── FOOTER ── */
+        .page-footer {
+            margin-top: 3rem; padding: 1.5rem 0;
+            border-top: 1px solid var(--border);
+            color: var(--muted); font-size: .8rem; text-align: center;
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp .45s ease-out both; }
+        .fade-up:nth-child(2) { animation-delay: .08s; }
+        .fade-up:nth-child(3) { animation-delay: .16s; }
+        .fade-up:nth-child(4) { animation-delay: .22s; }
+
+        /* Stretch row */
+        .row-stretch { align-items: stretch; }
+        .col-pdca { display: flex; flex-direction: column; }
+        .col-pdca .pdca-section-card { flex: 1; }
+
+        @media (max-width: 900px) {
+            .pdca-grid { grid-template-columns: 1fr; }
+            .fields-row { grid-template-columns: 1fr; }
+            .pdca-section-card { height: auto; }
+        }
+
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-dark sticky-top">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/dashboard">
+            <img src="/static/baba.png" alt="TAF" style="width:40px;height:40px;border-radius:8px;object-fit:contain;border:1px solid rgba(255,255,255,.15);box-shadow:0 2px 10px rgba(52,152,219,.3);">
+            AeroChange Manager 
+            <span class="badge ms-1" style="background:#d4af37;color:#000;font-size:.65rem;"></span>
+        </a>
+        <a href="/registre" class="btn-back">
+            <i class="bi bi-arrow-left"></i> Retour au registre
+        </a>
+    </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+    <div class="container d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h1 class="page-title mb-1">
+                <i class="bi bi-file-earmark-text me-2"></i>Fiche d'Enregistrement 
+            </h1>
+            <p style="color:var(--muted);font-size:.85rem;margin:0;">
+                Détails complet du changement et suivi du cycle PDCA
+            </p>
+        </div>
+        <div class="fiche-id-badge">
+            <i class="bi bi-hash"></i> CHANGEMENT N° {{ data.id }}
+        </div>
+    </div>
+</div>
+
+<div class="container py-4" style="max-width:1280px;">
+
+    <!-- STATUS BAR -->
+    <div class="status-bar fade-up">
+        <div class="status-item">
+            <i class="bi bi-calendar-check" style="color:var(--muted);"></i>
+            <div><strong>Date création</strong><br>{{ data.date_creation if data.date_creation else '—' }}</div>
+        </div>
+        <div class="status-item">
+            <i class="bi bi-person-check" style="color:var(--muted);"></i>
+            <div><strong>Responsable</strong><br>{{ data.responsable if data.responsable else '—' }}</div>
+        </div>
+        <div class="status-item">
+            <i class="bi bi-flag" style="color:var(--muted);"></i>
+            <div>
+                <strong>Statut</strong><br>
+                {% set st = data.get('statut','—') %}
+                {% if st == 'Approuvé' %}<span class="sbadge sb-approved"><i class="bi bi-check-circle"></i>{{ st }}</span>
+                {% elif st == 'En cours' %}<span class="sbadge sb-progress"><i class="bi bi-clock"></i>{{ st }}</span>
+                {% elif st == 'En attente' %}<span class="sbadge sb-waiting"><i class="bi bi-hourglass"></i>{{ st }}</span>
+                {% elif st == 'Rejeté' %}<span class="sbadge sb-rejected"><i class="bi bi-x-circle"></i>{{ st }}</span>
+                {% elif st == 'Clôturé' %}<span class="sbadge sb-closed"><i class="bi bi-lock"></i>{{ st }}</span>
+                {% else %}<span class="sbadge sb-waiting">{{ st }}</span>{% endif %}
+            </div>
+        </div>
+        <div class="status-item">
+            <i class="bi bi-exclamation-triangle" style="color:var(--muted);"></i>
+            <div>
+                <strong>Niveau de risque</strong><br>
+                {% set nr = data.get('niveau_risque','') %}
+                {% if nr == 'ACCEPTABLE' %}<span class="sbadge sb-low"><i class="bi bi-circle-fill" style="font-size:.45rem;"></i>Acceptable</span>
+                {% elif nr == 'TOLÉRABLE' %}<span class="sbadge sb-med"><i class="bi bi-circle-fill" style="font-size:.45rem;"></i>Tolérable</span>
+                {% elif nr == 'INTOLÉRABLE' %}<span class="sbadge sb-high"><i class="bi bi-circle-fill" style="font-size:.45rem;"></i>Intolérable</span>
+                {% else %}<span class="sbadge sb-none">Non évalué</span>{% endif %}
+            </div>
+        </div>
+        <div class="status-item ms-auto">
+            <i class="bi bi-pencil-square" style="color:var(--muted);"></i>
+            <div><strong>Dernière modif.</strong><br>{{ data.date_modification if data.date_modification else '—' }}</div>
+        </div>
+    </div>
+
+    <!-- MAIN ROW — stretch so PDCA fills full height -->
+    <div class="row g-4 row-stretch">
+
+        <!-- ══ COLONNE GAUCHE : Informations du changement ══ -->
+        <div class="col-lg-6">
+
+            <!-- Section : Description -->
+            <div class="section-card fade-up">
+                <div class="section-card-title">
+                    <i class="bi bi-card-text"></i> Description du changement
+                </div>
+
+                <div class="field-block">
+                    <div class="field-label"><i class="bi bi-card-heading"></i> Titre</div>
+                    <div class="field-value {% if not data.titre %}empty{% endif %}">
+                        {{ data.titre if data.titre else 'Sans titre' }}
+                    </div>
+                </div>
+
+                <div class="field-block">
+                    <div class="field-label"><i class="bi bi-journal-text"></i> Description détaillée</div>
+                    <div class="field-value multiline {% if not data.description %}empty{% endif %}">
+                        {{ data.description if data.description else 'Aucune description fournie.' }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section : Classification -->
+            <div class="section-card fade-up">
+                <div class="section-card-title">
+                    <i class="bi bi-tags"></i> Classification
+                </div>
+
+                <div class="fields-row">
+                    <div class="field-block mb-0">
+                        <div class="field-label"><i class="bi bi-diagram-3"></i> Type</div>
+                        <div class="field-value {% if not data.type %}empty{% endif %}">
+                            {{ data.type if data.type else '—' }}
+                        </div>
+                    </div>
+                    <div class="field-block mb-0">
+                        <div class="field-label"><i class="bi bi-building"></i> Unité</div>
+                        <div class="field-value {% if not data.unite %}empty{% endif %}">
+                            {{ data.unite if data.unite else '—' }}
+                        </div>
+                    </div>
+                    <div class="field-block mb-0">
+                        <div class="field-label"><i class="bi bi-geo-alt"></i> Base</div>
+                        <div class="field-value {% if not data.get('base') %}empty{% endif %}">
+                            {{ data.get('base','—') }}
+                        </div>
+                    </div>
+                    <div class="field-block mb-0">
+                        <div class="field-label"><i class="bi bi-calendar-event"></i> Date implémentation</div>
+                        <div class="field-value {% if not data.date_implementation %}empty{% endif %}">
+                            {{ data.date_implementation if data.date_implementation else '—' }}
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+
+            <!-- Section : Justification -->
+            <div class="section-card fade-up">
+                <div class="section-card-title">
+                    <i class="bi bi-clipboard-check"></i> Justification
+                </div>
+                <div class="justif-box {% if not data.justification %}empty{% endif %}">
+                    {{ data.justification if data.justification else 'Aucune justification fournie.' }}
+                </div>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="section-card fade-up">
+                <div class="section-card-title">
+                    <i class="bi bi-lightning-charge"></i> Actions
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="/registre" class="btn-act btn-secondary-act">
+                        <i class="bi bi-arrow-left"></i> Registre
+                    </a>
+                    <a href="javascript:imprimerFiche()" class="btn-act btn-print-act">
+                        <i class="bi bi-printer"></i> Imprimer
+                    </a>
+                    <a href="/risque" class="btn-act btn-warning-act">
+                        <i class="bi bi-exclamation-triangle"></i> Analyse risque
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ══ COLONNE DROITE : Cycle PDCA — pleine hauteur ══ -->
+        <div class="col-lg-6 col-pdca">
+
+            {% set pdca = data.get('pdca', {}) %}
+            {% set has_pdca = data.get('pdca') %}
+            {% set is_closed = pdca.get('cloture', false) %}
+            {% set phases_statuts = [pdca.get('plan_statut','En attente'), pdca.get('do_statut','En attente'), pdca.get('check_statut','En attente'), pdca.get('act_statut','En attente')] %}
+            {% set approved_count = phases_statuts | select("equalto", "Approuvé") | list | length %}
+            {% set pct = (approved_count / 4 * 100) | int %}
+
+            <div class="pdca-section-card fade-up">
+                <div class="pdca-section-title">
+                    <span><i class="bi bi-arrow-repeat me-2"></i>Cycle PDCA — Amélioration Continue</span>
+                    {% if is_closed %}
+                        <span class="sbadge sb-closed"><i class="bi bi-lock-fill"></i>Clôturé</span>
+                    {% elif approved_count == 4 %}
+                        <span class="sbadge sb-approved"><i class="bi bi-check-all"></i>Complet — prêt à clôturer</span>
+                    {% elif approved_count > 0 %}
+                        <span class="sbadge sb-progress"><i class="bi bi-arrow-repeat"></i>{{ approved_count }}/4 approuvées</span>
+                    {% else %}
+                        <span class="sbadge sb-waiting"><i class="bi bi-hourglass"></i>Non démarré</span>
+                    {% endif %}
+                </div>
+
+                {% if is_closed %}
+                <div class="cloture-banner locked">
+                    <i class="bi bi-lock-fill fs-5"></i>
+                    <div>Cycle PDCA clôturé — toutes les phases ont été approuvées.<br>
+                    <small style="font-weight:400;opacity:.8;">Ce cycle est en lecture seule.</small></div>
+                </div>
+                {% endif %}
+
+                <!-- Barre de progression -->
+                <div class="d-flex justify-content-between mb-1">
+                    <small style="color:var(--muted);font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.4px;">Progression globale</small>
+                    <small style="color:var(--muted);font-size:.72rem;">{{ pct }}% — {{ approved_count }}/4 phases approuvées</small>
+                </div>
+                <div class="pdca-progress">
+                    <div class="pdca-progress-fill" style="width:{{ pct }}%;"></div>
+                </div>
+
+                {% if has_pdca %}
+
+                <!-- 4 Phase Cards en grille 2×2 — flex:1 pour remplir l'espace -->
+                <div class="pdca-grid">
+
+                    <!-- PLAN -->
+                    <div class="pdca-phase-card pcard-P">
+                        <div class="phase-card-head">
+                            <div class="phase-card-name" style="color:var(--pp);">
+                                <div class="phase-icon-sm pi-P"><i class="bi bi-clipboard-data"></i></div>
+                                P — PLANIFIER
+                            </div>
+                            <span class="psbadge
+                                {% if pdca.get('plan_statut') == 'Approuvé' %}psb-approved
+                                {% elif pdca.get('plan_statut') == 'En cours' %}psb-progress
+                                {% elif pdca.get('plan_statut') == 'Rejeté' %}psb-rejected
+                                {% else %}psb-waiting{% endif %}">
+                                {% if pdca.get('plan_statut') == 'Approuvé' %}✅
+                                {% elif pdca.get('plan_statut') == 'En cours' %}⚙️
+                                {% elif pdca.get('plan_statut') == 'Rejeté' %}❌
+                                {% else %}🔘{% endif %}
+                                {{ pdca.get('plan_statut','En attente') }}
+                            </span>
+                        </div>
+                        <div class="phase-separator"></div>
+                        <div class="phase-text-label"><i class="bi bi-journal-text me-1"></i>Plan d'action</div>
+                        <div class="phase-text-value {% if not pdca.get('plan_texte') %}empty{% endif %}">
+                            {{ pdca.get('plan_texte') or 'Aucune donnée renseignée.' }}
+                        </div>
+                    </div>
+
+                    <!-- DO -->
+                    <div class="pdca-phase-card pcard-D">
+                        <div class="phase-card-head">
+                            <div class="phase-card-name" style="color:var(--pd);">
+                                <div class="phase-icon-sm pi-D"><i class="bi bi-gear"></i></div>
+                                D — DÉPLOYER
+                            </div>
+                            <span class="psbadge
+                                {% if pdca.get('do_statut') == 'Approuvé' %}psb-approved
+                                {% elif pdca.get('do_statut') == 'En cours' %}psb-progress
+                                {% elif pdca.get('do_statut') == 'Rejeté' %}psb-rejected
+                                {% else %}psb-waiting{% endif %}">
+                                {% if pdca.get('do_statut') == 'Approuvé' %}✅
+                                {% elif pdca.get('do_statut') == 'En cours' %}⚙️
+                                {% elif pdca.get('do_statut') == 'Rejeté' %}❌
+                                {% else %}🔘{% endif %}
+                                {{ pdca.get('do_statut','En attente') }}
+                            </span>
+                        </div>
+                        <div class="phase-separator"></div>
+                        <div class="phase-text-label"><i class="bi bi-tools me-1"></i>Mise en œuvre</div>
+                        <div class="phase-text-value {% if not pdca.get('do_texte') %}empty{% endif %}">
+                            {{ pdca.get('do_texte') or 'Aucune donnée renseignée.' }}
+                        </div>
+                    </div>
+
+                    <!-- CHECK -->
+                    <div class="pdca-phase-card pcard-C">
+                        <div class="phase-card-head">
+                            <div class="phase-card-name" style="color:var(--pc);">
+                                <div class="phase-icon-sm pi-C"><i class="bi bi-bar-chart"></i></div>
+                                C — CONTRÔLER
+                            </div>
+                            <span class="psbadge
+                                {% if pdca.get('check_statut') == 'Approuvé' %}psb-approved
+                                {% elif pdca.get('check_statut') == 'En cours' %}psb-progress
+                                {% elif pdca.get('check_statut') == 'Rejeté' %}psb-rejected
+                                {% else %}psb-waiting{% endif %}">
+                                {% if pdca.get('check_statut') == 'Approuvé' %}✅
+                                {% elif pdca.get('check_statut') == 'En cours' %}⚙️
+                                {% elif pdca.get('check_statut') == 'Rejeté' %}❌
+                                {% else %}🔘{% endif %}
+                                {{ pdca.get('check_statut','En attente') }}
+                            </span>
+                        </div>
+                        <div class="phase-separator"></div>
+                        <div class="phase-text-label"><i class="bi bi-graph-up me-1"></i>Analyse des résultats</div>
+                        <div class="phase-text-value {% if not pdca.get('check_texte') %}empty{% endif %}">
+                            {{ pdca.get('check_texte') or 'Aucune donnée renseignée.' }}
+                        </div>
+                    </div>
+
+                    <!-- ACT -->
+                    <div class="pdca-phase-card pcard-A">
+                        <div class="phase-card-head">
+                            <div class="phase-card-name" style="color:var(--pa);">
+                                <div class="phase-icon-sm pi-A"><i class="bi bi-arrow-repeat"></i></div>
+                                A — AGIR
+                            </div>
+                            <span class="psbadge
+                                {% if pdca.get('act_statut') == 'Approuvé' %}psb-approved
+                                {% elif pdca.get('act_statut') == 'En cours' %}psb-progress
+                                {% elif pdca.get('act_statut') == 'Rejeté' %}psb-rejected
+                                {% else %}psb-waiting{% endif %}">
+                                {% if pdca.get('act_statut') == 'Approuvé' %}✅
+                                {% elif pdca.get('act_statut') == 'En cours' %}⚙️
+                                {% elif pdca.get('act_statut') == 'Rejeté' %}❌
+                                {% else %}🔘{% endif %}
+                                {{ pdca.get('act_statut','En attente') }}
+                            </span>
+                        </div>
+                        <div class="phase-separator"></div>
+                        <div class="phase-text-label"><i class="bi bi-check-circle me-1"></i>Actions correctives</div>
+                        <div class="phase-text-value {% if not pdca.get('act_texte') %}empty{% endif %}">
+                            {{ pdca.get('act_texte') or 'Aucune donnée renseignée.' }}
+                        </div>
+                    </div>
+
+                </div><!-- /pdca-grid -->
+
+                {% if pdca.get('date_debut') %}
+                <div style="font-size:.74rem;color:var(--muted);margin-bottom:.8rem;">
+                    <i class="bi bi-calendar3 me-1"></i>Date de début du cycle : {{ pdca.get('date_debut') }}
+                </div>
+                {% endif %}
+
+                <!-- Boutons PDCA -->
+                {% if not is_closed %}
+                <div class="d-flex gap-2 flex-wrap pt-3" style="border-top:1px solid rgba(155,89,182,.2);margin-top:auto;">
+                    <a href="/pdca" class="btn-act btn-pdca-act" id="modifyPdcaBtn">
+                        <i class="bi bi-pencil-square"></i> Modifier le PDCA
+                    </a>
+                    {% if approved_count == 4 %}
+                    <a href="#" class="btn-act btn-success-act" onclick="return confirmClosure('{{ data.id }}')">
+                        <i class="bi bi-lock"></i> Clôturer le cycle
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% else %}
+                <!-- Pas encore de PDCA -->
+                <div class="no-pdca-box">
+                    <i class="bi bi-arrow-repeat"></i>
+                    <p style="margin:0;">Aucun cycle PDCA n'a encore été créé pour ce changement.</p>
+                    <a href="/pdca" class="btn-act btn-pdca-act mt-3 d-inline-flex" id="createPdcaBtn">
+                        <i class="bi bi-plus-circle"></i> Créer le cycle PDCA
+                    </a>
+                </div>
+                {% endif %}
+
+            </div><!-- /pdca-section-card -->
+
+        </div><!-- /col -->
+    </div><!-- /row -->
+
+    <div class="page-footer">
+        Fiche N° {{ data.id }} · Système de Gestion des Changements AeroChange SGS · 
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function confirmClosure(changeId) {
+    if (confirm('⚠️ Clôturer ce cycle PDCA ?\n\nCette action est irréversible — toutes les phases doivent être approuvées.')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/cloturer_pdca/' + changeId;
+        document.body.appendChild(form);
+        form.submit();
+    }
+    return false;
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const pdcaBtns = document.querySelectorAll('a[href="/pdca"]');
+    pdcaBtns.forEach(btn => {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            sessionStorage.setItem('pendingChangeId', '{{ data.id }}');
+            window.location.href = '/pdca';
+        });
+    });
+});
+
+// ══════════════════════════════════════════════
+//  IMPRESSION PROPRE — ouvre une page blanche
+// ══════════════════════════════════════════════
+function imprimerFiche() {
+
+    // ── Helpers ──
+    function safeText(el) { return el ? el.innerText.trim() || '—' : '—'; }
+
+    // Status bar
+    let dateCreation='—', responsable='—', statut='—', niveauRisque='—', dernierModif='—';
+    document.querySelectorAll('.status-item').forEach(item => {
+        const lines = item.innerText.split('\n').map(s=>s.trim()).filter(Boolean);
+        const key = (lines[0]||'').toLowerCase();
+        const v   = lines[1] || '—';
+        if (key.includes('création'))    dateCreation  = v;
+        if (key.includes('responsable')) responsable   = v;
+        if (key.includes('statut'))      statut        = v;
+        if (key.includes('risque'))      niveauRisque  = v;
+        if (key.includes('modif'))       dernierModif  = v;
+    });
+
+    // Titre & description
+    const titreEl  = document.querySelectorAll('.field-value')[0];
+    const descEl   = document.querySelector('.field-value.multiline');
+    const titre    = safeText(titreEl);
+    const descr    = safeText(descEl);
+
+    // Classification
+    let type='—', unite='—', base='—', dateImpl='—', equipe='—';
+    document.querySelectorAll('.section-card').forEach(sc => {
+        const t = safeText(sc.querySelector('.section-card-title'));
+        if (!t.toLowerCase().includes('classif')) return;
+        sc.querySelectorAll('.field-block').forEach(fb => {
+            const lbl = safeText(fb.querySelector('.field-label')).toLowerCase();
+            const val = safeText(fb.querySelector('.field-value'));
+            if (lbl.includes('type'))                type     = val;
+            if (lbl.includes('unit'))                unite    = val;
+            if (lbl.includes('base'))                base     = val;
+            if (lbl.includes('impl'))                dateImpl = val;
+            if (lbl.includes('equipe')||lbl.includes('équipe')) equipe = val;
+        });
+    });
+
+    // Justification
+    const justif = safeText(document.querySelector('.justif-box'));
+
+    // PDCA phases
+    function getPhase(cls) {
+        const card = document.querySelector(cls);
+        if (!card) return null;
+        return {
+            nom    : safeText(card.querySelector('.phase-card-name')),
+            statut : safeText(card.querySelector('.psbadge')),
+            label  : safeText(card.querySelector('.phase-text-label')),
+            texte  : safeText(card.querySelector('.phase-text-value'))
+        };
+    }
+    const phases = [
+        getPhase('.pcard-P'), getPhase('.pcard-D'),
+        getPhase('.pcard-C'), getPhase('.pcard-A')
+    ].filter(Boolean);
+
+    // Progression
+    const progEl  = document.querySelector('.pdca-progress-fill');
+    const progPct = progEl ? progEl.style.width : '0%';
+    const progTxt = (() => {
+        const els = document.querySelectorAll('.pdca-section-card small');
+        return els[1] ? els[1].innerText.trim() : '';
+    })();
+
+    const isClosed   = !!document.querySelector('.cloture-banner.locked');
+    const pdcaExists = phases.length > 0;
+
+    // Date impression
+    const datePrint = new Date().toLocaleDateString('fr-FR',
+        { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+
+    // ── Génération HTML ──
+    const phaseRows = phases.map(p => `
+      <tr>
+        <td style="font-weight:bold;padding:6px 8px;border:1px solid #bbb;background:#f5f5f5;font-size:9pt;">${p.nom}</td>
+        <td style="padding:6px 8px;border:1px solid #bbb;font-size:9pt;font-weight:bold;">${p.statut}</td>
+        <td style="padding:6px 8px;border:1px solid #bbb;font-size:9pt;white-space:pre-wrap;">${p.texte}</td>
+      </tr>`).join('');
+
+    const html = `<!DOCTYPE html>
+<html lang="fr"><head>
+<meta charset="UTF-8">
+<title>Fiche {{ data.id }} — AeroChange SGS</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:Arial,sans-serif;font-size:10pt;color:#000;background:#fff;padding:20px 28px;}
+  h1{font-size:13pt;font-weight:bold;margin-bottom:3px;}
+  .entete{text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;}
+  .entete p{font-size:8.5pt;color:#333;margin:2px 0;}
+  .statut-bande{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid #bbb;margin-bottom:14px;}
+  .sc{padding:5px 7px;border-right:1px solid #bbb;font-size:8.5pt;}
+  .sc:last-child{border-right:none;}
+  .sc .lbl{font-weight:bold;color:#555;font-size:7.5pt;text-transform:uppercase;display:block;margin-bottom:2px;}
+  .deux-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+  .section{margin-bottom:10px;}
+  .section-titre{font-weight:bold;font-size:9pt;text-transform:uppercase;letter-spacing:.4px;border-bottom:1.5px solid #333;padding-bottom:3px;margin-bottom:8px;}
+  .champ{margin-bottom:6px;}
+  .champ-lbl{font-size:7.5pt;font-weight:bold;color:#555;text-transform:uppercase;margin-bottom:2px;}
+  .champ-val{font-size:9.5pt;border:1px solid #ccc;padding:4px 7px;background:#fafafa;min-height:22px;}
+  .champ-val.vide{color:#999;font-style:italic;}
+  .deux-c{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .justif{border:1px solid #bbb;border-left:3px solid #555;padding:6px 10px;font-size:9.5pt;background:#fafafa;white-space:pre-wrap;}
+  .prog-wrap{height:8px;background:#eee;border:1px solid #ccc;margin-bottom:4px;}
+  .prog-fill{height:100%;background:#444;}
+  table{width:100%;border-collapse:collapse;margin-top:8px;}
+  th{background:#eee;border:1px solid #bbb;padding:5px 8px;font-size:8pt;text-transform:uppercase;}
+  .cloture-info{border:1px solid #bbb;padding:6px 10px;font-size:9pt;margin-bottom:8px;background:#f9f9f9;}
+  .footer{margin-top:16px;border-top:1px solid #ccc;padding-top:6px;font-size:7.5pt;color:#666;text-align:center;}
+  @media print{body{padding:0;}@page{margin:15mm 12mm;}}
+</style>
+</head><body>
+
+<div class="entete">
+  <h1>FICHE D'ENREGISTREMENT DE CHANGEMENT N° {{ data.id }}</h1>
+  <p>Armée de l'Air Tunisienne &nbsp;·&nbsp; Système de Gestion des Changements AeroChange SGS</p>
+  <p>Classification : <strong>CONFIDENTIEL</strong> &nbsp;·&nbsp; Date d'impression : ${datePrint}</p>
+</div>
+
+<div class="statut-bande">
+  <div class="sc"><span class="lbl">Date création</span>${dateCreation}</div>
+  <div class="sc"><span class="lbl">Responsable</span>${responsable}</div>
+  <div class="sc"><span class="lbl">Statut</span>${statut}</div>
+  <div class="sc"><span class="lbl">Niveau de risque</span>${niveauRisque}</div>
+  <div class="sc"><span class="lbl">Dernière modif.</span>${dernierModif}</div>
+</div>
+
+<div class="deux-col">
+
+  <div>
+    <div class="section">
+      <div class="section-titre">Description du changement</div>
+      <div class="champ"><div class="champ-lbl">Titre</div>
+        <div class="champ-val ${titre==='—'?'vide':''}">${titre}</div></div>
+      <div class="champ"><div class="champ-lbl">Description détaillée</div>
+        <div class="champ-val ${descr==='—'?'vide':''}" style="white-space:pre-wrap;min-height:60px;">${descr}</div></div>
+    </div>
+    <div class="section">
+      <div class="section-titre">Classification</div>
+      <div class="deux-c">
+        <div class="champ"><div class="champ-lbl">Type</div><div class="champ-val ${type==='—'?'vide':''}">${type}</div></div>
+        <div class="champ"><div class="champ-lbl">Unité</div><div class="champ-val ${unite==='—'?'vide':''}">${unite}</div></div>
+        <div class="champ"><div class="champ-lbl">Base</div><div class="champ-val ${base==='—'?'vide':''}">${base}</div></div>
+        <div class="champ"><div class="champ-lbl">Date implémentation</div><div class="champ-val ${dateImpl==='—'?'vide':''}">${dateImpl}</div></div>
+      </div>
+      <div class="champ" style="margin-top:5px;"><div class="champ-lbl">Équipe impliquée</div>
+        <div class="champ-val ${equipe==='—'?'vide':''}">${equipe}</div></div>
+    </div>
+    <div class="section">
+      <div class="section-titre">Justification</div>
+      <div class="justif ${justif==='—'?'vide':''}">${justif}</div>
+    </div>
+  </div>
+
+  <div>
+    <div class="section">
+      <div class="section-titre">Cycle PDCA — Amélioration Continue</div>
+      ${isClosed ? `<div class="cloture-info">🔒 <strong>Cycle clôturé</strong> — toutes les phases approuvées. Lecture seule.</div>` : ''}
+      <div style="font-size:8pt;color:#555;margin-bottom:3px;">Progression : ${progTxt}</div>
+      <div class="prog-wrap"><div class="prog-fill" style="width:${progPct};"></div></div>
+      ${pdcaExists ? `
+      <table>
+        <thead><tr>
+          <th style="width:22%;">Phase</th>
+          <th style="width:18%;">Statut</th>
+          <th>Contenu</th>
+        </tr></thead>
+        <tbody>${phaseRows}</tbody>
+      </table>` : `<p style="font-size:9pt;color:#999;font-style:italic;margin-top:8px;">Aucun cycle PDCA créé.</p>`}
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Fiche N° {{ data.id }} &nbsp;·&nbsp; AeroChange SGS &nbsp;·&nbsp; CONFIDENTIEL &nbsp;·&nbsp; Accès restreint aux personnels autorisés
+</div>
+</body></html>`;
+
+    const win = window.open('', '_blank', 'width=950,height=750');
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    setTimeout(() => { win.print(); }, 700);
+}
+</script>
+</body>
+</html>

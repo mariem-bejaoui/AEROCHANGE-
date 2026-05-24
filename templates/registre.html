@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registre des Changements — AeroChange SGS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --bg-deep:    #04090f;
+            --bg-mid:     #07111d;
+            --bg-card:    #0b1825;
+            --bg-glass:   rgba(11,24,37,0.85);
+            --border:     rgba(255,255,255,0.06);
+            --border-glow:rgba(56,189,248,0.25);
+
+            --plan-h: 210deg;
+            --do-h:   150deg;
+            --check-h:40deg;
+            --act-h:  280deg;
+
+            --plan:   hsl(var(--plan-h)  90% 60%);
+            --do:     hsl(var(--do-h)    75% 55%);
+            --check:  hsl(var(--check-h) 95% 60%);
+            --act:    hsl(var(--act-h)   65% 65%);
+            --danger: #ef4444;
+            --warning:#f59e0b;
+            --success:#22c55e;
+
+            --txt:   #e8edf5;
+            --txt-2: #8aa0b8;
+            --txt-3: #4e6278;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-deep);
+            color: var(--txt);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content:'';
+            position:fixed; inset:0; z-index:0; pointer-events:none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+            opacity: 0.025;
+        }
+
+        .glow-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+        .glow-bg span { position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.1; }
+        .glow-bg span:nth-child(1){ width:600px;height:600px;top:-100px;left:-150px; background:var(--plan);}
+        .glow-bg span:nth-child(2){ width:500px;height:500px;bottom:-80px;right:-100px; background:var(--act);}
+        .glow-bg span:nth-child(3){ width:400px;height:400px;top:40%;left:55%; background:var(--do);}
+
+        .layout { position: relative; z-index: 1; }
+
+        /* ─── NAVBAR ─── */
+        .nav {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 1rem 2rem;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .nav-brand {
+            display: flex; align-items: center; gap: 10px;
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.15rem;
+            color: var(--txt); text-decoration: none; letter-spacing: -0.02em;
+        }
+        .nav-brand .chip {
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+            padding: 3px 10px; border-radius: 20px;
+            background: linear-gradient(135deg, #d4af37, #f5cc5a);
+            color: #1a1100;
+        }
+        .nav-links { display: flex; align-items: center; gap: 0.25rem; }
+        .nav-links a {
+            color: var(--txt-2); text-decoration: none; font-size: 0.875rem;
+            padding: 0.45rem 0.85rem; border-radius: 8px;
+            transition: all 0.2s; display:flex; align-items:center; gap:6px;
+        }
+        .nav-links a:hover { color: var(--txt); background: rgba(255,255,255,0.07); }
+        .nav-links a.active { color: var(--plan); background: rgba(56,189,248,0.08); }
+        .nav-toggle { display:none; background:none;border:none;color:var(--txt);font-size:1.3rem;cursor:pointer; }
+        @media(max-width:900px){
+            .nav-links{ display:none; }
+            .nav-toggle{ display:block; }
+            .nav-links.open{ display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:var(--bg-glass);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:1rem 2rem; }
+        }
+
+        /* ─── HERO ─── */
+        .hero {
+            padding: 3.5rem 2rem 2rem;
+            max-width: 1280px; margin: 0 auto;
+            display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2rem;
+        }
+        @media(max-width:700px){ .hero{ grid-template-columns:1fr; } }
+        .hero-eyebrow {
+            font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em;
+            color: var(--plan); text-transform: uppercase; margin-bottom: 0.75rem;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .hero-eyebrow::before {
+            content:''; display:inline-block; width:24px; height:2px;
+            background: var(--plan); border-radius:2px;
+        }
+        .hero h1 {
+            font-family: 'Syne', sans-serif; font-size: clamp(1.8rem,4vw,2.8rem);
+            font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: var(--txt);
+        }
+        .hero h1 .accent { color: var(--plan); }
+        .hero-sub { margin-top: 0.75rem; color: var(--txt-2); font-size: 0.95rem; line-height: 1.7; }
+
+        .export-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 0.7rem 1.4rem; border-radius: 10px; border: none; cursor: pointer;
+            background: linear-gradient(135deg,#166534,#22c55e); color:white;
+            font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 600;
+            transition: all 0.2s; white-space: nowrap; text-decoration: none;
+        }
+        .export-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(34,197,94,0.3); }
+
+        /* ─── CONTAINER ─── */
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 2rem 4rem; }
+
+        /* ─── STAT CARDS ─── */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        @media(max-width:1100px){ .stats-grid{ grid-template-columns:repeat(2,1fr); } }
+        @media(max-width:600px){ .stats-grid{ grid-template-columns:repeat(2,1fr); } }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px; padding: 1.25rem 1.5rem;
+            position: relative; overflow: hidden;
+            transition: transform 0.2s, border-color 0.3s;
+        }
+        .stat-card::before {
+            content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
+            border-radius:3px 0 0 3px;
+        }
+        .stat-card::after {
+            content:''; position:absolute; inset:0; border-radius:16px; pointer-events:none;
+            background: linear-gradient(145deg, rgba(255,255,255,0.03) 0%, transparent 60%);
+        }
+        .stat-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.1); }
+        .stat-card.s-total::before  { background: var(--plan); }
+        .stat-card.s-accept::before { background: var(--success); }
+        .stat-card.s-tol::before    { background: var(--warning); }
+        .stat-card.s-inol::before   { background: var(--danger); }
+        .stat-card.s-total  { border-color: hsla(var(--plan-h),90%,60%,0.15); }
+        .stat-card.s-accept { border-color: rgba(34,197,94,0.15); }
+        .stat-card.s-tol    { border-color: rgba(245,158,11,0.15); }
+        .stat-card.s-inol   { border-color: rgba(239,68,68,0.15); }
+
+        .stat-value {
+            font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800;
+            color: var(--txt); line-height: 1;
+        }
+        .stat-label { font-size: 0.75rem; color: var(--txt-2); margin-top: 0.4rem; letter-spacing: 0.04em; }
+        .stat-icon { font-size: 1.4rem; margin-bottom: 0.5rem; }
+        .s-total .stat-icon  { color: var(--plan); }
+        .s-accept .stat-icon { color: var(--success); }
+        .s-tol .stat-icon    { color: var(--warning); }
+        .s-inol .stat-icon   { color: var(--danger); }
+
+        /* ─── FILTER CARD ─── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px; padding: 1.75rem;
+            margin-bottom: 1.5rem;
+            position: relative; overflow: hidden;
+        }
+        .card::after {
+            content:''; position:absolute; inset:0; border-radius:20px; pointer-events:none;
+            background: linear-gradient(145deg, rgba(255,255,255,0.025) 0%, transparent 60%);
+        }
+        .card-title {
+            font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+            color: var(--txt); display: flex; align-items: center; gap: 10px;
+            margin-bottom: 1.25rem; letter-spacing: -0.01em;
+        }
+        .card-title i { color: var(--txt-3); }
+
+        .filter-grid {
+            display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 1rem;
+            align-items: flex-end;
+        }
+        @media(max-width:900px){ .filter-grid{ grid-template-columns:1fr 1fr; } }
+        @media(max-width:600px){ .filter-grid{ grid-template-columns:1fr; } }
+
+        .field-label {
+            font-size: 0.73rem; font-weight: 600; color: var(--txt-2);
+            letter-spacing: 0.06em; text-transform: uppercase;
+            margin-bottom: 0.45rem; display:flex; align-items:center; gap:5px;
+        }
+        .field-label i { color: var(--txt-3); font-size: 0.75rem; }
+
+        .input {
+            width:100%; background: rgba(0,0,0,0.35); border: 1px solid var(--border);
+            border-radius: 10px; padding: 0.65rem 1rem;
+            color: var(--txt); font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+            transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+        }
+        .input:focus { border-color: var(--plan); box-shadow: 0 0 0 3px hsla(var(--plan-h),90%,60%,0.12); }
+        .input::placeholder { color: var(--txt-3); }
+        select.input { cursor: pointer; appearance: none; }
+
+        .filter-btns { display:flex; gap:0.6rem; }
+
+        .btn {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 0.65rem 1.2rem; border-radius: 10px; border: none; cursor: pointer;
+            font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500;
+            transition: all 0.2s; white-space: nowrap;
+        }
+        .btn-filter { background: rgba(56,189,248,0.15); color: var(--plan); border: 1px solid rgba(56,189,248,0.3); }
+        .btn-filter:hover { background: rgba(56,189,248,0.25); transform: translateY(-1px); }
+        .btn-reset  { background: rgba(255,255,255,0.05); color: var(--txt-2); border: 1px solid var(--border); }
+        .btn-reset:hover { background: rgba(255,255,255,0.1); color: var(--txt); }
+
+        /* ─── TABLE CARD ─── */
+        .table-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px; overflow: hidden;
+            position: relative;
+        }
+        .table-card::after {
+            content:''; position:absolute; top:0; left:0; right:0; bottom:0; border-radius:20px; pointer-events:none;
+            background: linear-gradient(145deg, rgba(255,255,255,0.02) 0%, transparent 40%);
+        }
+
+        .table-header {
+            padding: 1.1rem 1.75rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(0,0,0,0.2);
+        }
+        .table-header h6 {
+            font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700;
+            color: var(--txt); display:flex; align-items:center; gap:10px; margin:0;
+        }
+        .record-badge {
+            font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+            background: rgba(56,189,248,0.1); color: var(--plan); border: 1px solid rgba(56,189,248,0.2);
+        }
+        .table-hint { font-size: 0.78rem; color: var(--txt-3); display:flex;align-items:center;gap:6px; }
+
+        .table-responsive { overflow-x: auto; }
+
+        table { width:100%; border-collapse:collapse; }
+        thead tr { background: rgba(0,0,0,0.3); }
+        thead th {
+            padding: 0.85rem 1.1rem;
+            font-family: 'Syne', sans-serif; font-size: 0.72rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.08em; color: var(--txt-3);
+            border-bottom: 1px solid var(--border); white-space: nowrap;
+        }
+        thead th:first-child { padding-left: 1.5rem; }
+
+        /* ─── TABLE ROWS ─── */
+        .change-row {
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            transition: background 0.15s; cursor: pointer;
+        }
+        .change-row:hover { background: rgba(56,189,248,0.04); }
+        .change-row td { padding: 0.9rem 1.1rem; font-size: 0.86rem; vertical-align: middle; }
+        .change-row td:first-child { padding-left: 1.5rem; }
+
+        .expand-arrow {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 24px; height: 24px; border-radius: 50%;
+            background: rgba(56,189,248,0.08); color: var(--plan);
+            border: 1px solid rgba(56,189,248,0.2);
+            transition: transform 0.3s, background 0.2s;
+            font-size: 0.7rem;
+        }
+        .expand-arrow.open {
+            transform: rotate(180deg);
+            background: rgba(56,189,248,0.2);
+            border-color: rgba(56,189,248,0.4);
+        }
+
+        .row-id { font-family: 'Syne', sans-serif; font-size: 0.88rem; font-weight: 700; color: var(--plan); }
+        .row-title { font-weight: 500; color: var(--txt); line-height: 1.3; }
+        .row-date-sub { font-size: 0.74rem; color: var(--txt-3); margin-top: 2px; }
+
+        .type-chip {
+            display: inline-flex; align-items: center;
+            padding: 3px 10px; border-radius: 6px; font-size: 0.72rem; font-weight: 600;
+            background: rgba(56,189,248,0.08); color: var(--plan);
+            border: 1px solid rgba(56,189,248,0.2);
+        }
+
+        .mini-avatar {
+            width: 26px; height: 26px; border-radius: 50%;
+            background: linear-gradient(135deg, #1e6fa3, #38bdf8);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.6rem;
+            color: white; border: 1px solid rgba(56,189,248,0.3); flex-shrink: 0;
+        }
+        .resp-wrap { display:flex; align-items:center; gap:7px; }
+
+        /* ─── BADGES ─── */
+        .badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600;
+            border: 1px solid;
+        }
+        .b-low  { background:rgba(34,197,94,0.1);  color:#4ade80; border-color:rgba(34,197,94,0.3); }
+        .b-med  { background:rgba(245,158,11,0.1); color:#fbbf24; border-color:rgba(245,158,11,0.3); }
+        .b-high { background:rgba(239,68,68,0.1);  color:#f87171; border-color:rgba(239,68,68,0.3); }
+        .b-na   { background:rgba(255,255,255,0.04);color:var(--txt-3); border-color:var(--border); }
+        .b-approved { background:rgba(34,197,94,0.1);  color:#4ade80; border-color:rgba(34,197,94,0.3); }
+        .b-progress { background:rgba(56,189,248,0.1); color:var(--plan); border-color:rgba(56,189,248,0.3); }
+        .b-waiting  { background:rgba(245,158,11,0.1); color:#fbbf24; border-color:rgba(245,158,11,0.3); }
+        .b-rejected { background:rgba(239,68,68,0.1);  color:#f87171; border-color:rgba(239,68,68,0.3); }
+        .b-closed   { background:rgba(255,255,255,0.05);color:var(--txt-3); border-color:var(--border); }
+        .b-pdca-wait    { background:rgba(255,255,255,0.04); color:var(--txt-3); border-color:var(--border); cursor:pointer; transition:all .2s; }
+        .b-pdca-wait:hover { background:rgba(255,255,255,0.1); color:var(--txt); }
+        .b-pdca-prog    { background:rgba(245,158,11,0.1); color:#fbbf24; border-color:rgba(245,158,11,0.3); }
+        .b-pdca-done    { background:rgba(34,197,94,0.1); color:#4ade80; border-color:rgba(34,197,94,0.3); }
+        .b-pdca-closed  { background:rgba(239,68,68,0.08); color:#f87171; border-color:rgba(239,68,68,0.25); }
+
+        /* ─── PDCA MINI BAR ─── */
+        .pdca-bar-wrap { min-width:90px; }
+        .pdca-mini-bar { height: 3px; border-radius: 2px; background: rgba(255,255,255,0.06); overflow: hidden; margin-top: 5px; }
+        .pdca-mini-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--plan), var(--do), var(--check), var(--act)); }
+
+        /* ─── ACTION BTNS ─── */
+        .act-btn {
+            display: inline-flex; align-items: center; justify-content:center;
+            width: 30px; height: 30px; border-radius: 8px; text-decoration: none;
+            font-size: 0.85rem; transition: all 0.2s; border: 1px solid;
+        }
+        .act-view  { background:rgba(56,189,248,0.08); color:var(--plan); border-color:rgba(56,189,248,0.2); }
+        .act-view:hover  { background:rgba(56,189,248,0.2); color:#fff; }
+        .act-pdca  { background:rgba(155,89,182,0.08); color:#c084fc; border-color:rgba(155,89,182,0.2); }
+        .act-pdca:hover  { background:rgba(155,89,182,0.2); color:#fff; }
+        .acts { display:flex; gap:5px; }
+
+        /* ─── DETAIL ROW ─── */
+        .detail-row { display: none; }
+        .detail-row.open { display: table-row; }
+        .detail-row > td { padding: 0 !important; border: none !important; }
+
+        .detail-panel {
+            padding: 1.5rem 2rem;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+            background: rgba(0,0,0,0.25);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        @media(max-width:900px){ .detail-panel{ grid-template-columns:1fr; } }
+
+        .panel-block {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px; padding: 1.5rem;
+            position: relative; overflow: hidden;
+        }
+        .panel-block::after {
+            content:''; position:absolute; inset:0; border-radius:16px; pointer-events:none;
+            background: linear-gradient(145deg, rgba(255,255,255,0.025) 0%, transparent 60%);
+        }
+
+        .panel-title {
+            font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700;
+            letter-spacing: 0.06em; text-transform: uppercase;
+            display:flex; align-items:center; gap:8px;
+            padding-bottom: 0.85rem; margin-bottom: 1.1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .panel-title.pt-blue { color: var(--plan); }
+        .panel-title.pt-purple { color: #c084fc; }
+
+        .df { margin-bottom: 0.75rem; }
+        .df-label { font-size: 0.7rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--txt-3); margin-bottom:4px; }
+        .df-val {
+            font-size: 0.85rem; color: var(--txt);
+            background: rgba(0,0,0,0.25); border: 1px solid var(--border);
+            border-radius: 8px; padding: 0.4rem 0.75rem; min-height: 32px;
+        }
+        .df-val.df-desc { font-size: 0.82rem; line-height: 1.6; white-space: pre-wrap; max-height: 110px; overflow-y: auto; }
+        .df-row { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; }
+        @media(max-width:600px){ .df-row{ grid-template-columns:1fr; } }
+
+        .panel-footer { margin-top: 1rem; display:flex; gap:0.6rem; flex-wrap:wrap; padding-top:1rem; border-top:1px solid var(--border); }
+        .pf-btn {
+            display:inline-flex; align-items:center; gap:6px;
+            padding: 0.45rem 0.9rem; border-radius:8px; font-size:0.78rem; font-weight:600;
+            text-decoration:none; transition:all .2s; border:1px solid;
+        }
+        .pf-blue   { background:rgba(56,189,248,0.08);  color:var(--plan); border-color:rgba(56,189,248,0.25); }
+        .pf-blue:hover   { background:rgba(56,189,248,0.2); color:#fff; }
+        .pf-amber  { background:rgba(245,158,11,0.08); color:#fbbf24; border-color:rgba(245,158,11,0.25); }
+        .pf-amber:hover  { background:rgba(245,158,11,0.2); color:#fff; }
+        .pf-purple { background:rgba(155,89,182,0.08); color:#c084fc; border-color:rgba(155,89,182,0.25); }
+        .pf-purple:hover { background:rgba(155,89,182,0.2); color:#fff; }
+        .pf-green  { background:rgba(34,197,94,0.08);  color:#4ade80; border-color:rgba(34,197,94,0.25); }
+        .pf-green:hover  { background:rgba(34,197,94,0.2); color:#fff; }
+
+        /* ─── PDCA MINI PHASES ─── */
+        .pdca-phases-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:0.85rem; }
+        @media(max-width:600px){ .pdca-phases-grid{ grid-template-columns:1fr; } }
+
+        .pdca-phase-mini { border-radius: 10px; padding: 0.75rem 0.9rem; border: 1px solid; position: relative; overflow: hidden; }
+        .pdca-phase-mini::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; }
+        .pp-P { background:hsla(var(--plan-h),90%,60%,0.06);  border-color:hsla(var(--plan-h),90%,60%,0.2); }
+        .pp-P::before { background: var(--plan); }
+        .pp-D { background:hsla(var(--do-h),75%,55%,0.06);    border-color:hsla(var(--do-h),75%,55%,0.2); }
+        .pp-D::before { background: var(--do); }
+        .pp-C { background:hsla(var(--check-h),95%,60%,0.06); border-color:hsla(var(--check-h),95%,60%,0.2); }
+        .pp-C::before { background: var(--check); }
+        .pp-A { background:hsla(var(--act-h),65%,65%,0.06);   border-color:hsla(var(--act-h),65%,65%,0.2); }
+        .pp-A::before { background: var(--act); }
+
+        .pp-letter { font-family: 'Syne', sans-serif; font-size: 0.78rem; font-weight: 800; margin-bottom: 3px; display:flex; align-items:center; gap:6px; }
+        .pp-P .pp-letter { color: var(--plan); }
+        .pp-D .pp-letter { color: var(--do); }
+        .pp-C .pp-letter { color: var(--check); }
+        .pp-A .pp-letter { color: var(--act); }
+
+        .pp-text { font-size: 0.74rem; color: var(--txt-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+        .pp-badge { display:inline-flex; align-items:center; gap:3px; font-size: 0.62rem; font-weight: 600; padding: 1px 6px; border-radius:4px; }
+        .pb-appr { background:rgba(34,197,94,0.15); color:#4ade80; }
+        .pb-prog  { background:rgba(245,158,11,0.15); color:#fbbf24; }
+        .pb-wait  { background:rgba(255,255,255,0.06); color:var(--txt-3); }
+        .pb-rej   { background:rgba(239,68,68,0.15); color:#f87171; }
+
+        .pdca-progress-track { height: 5px; border-radius: 3px; background: rgba(255,255,255,0.06); overflow: hidden; margin-bottom: 0.5rem; }
+        .pdca-progress-fill { height: 100%; background: linear-gradient(90deg, var(--plan), var(--do), var(--check), var(--act)); transition: width 0.4s ease; }
+        .pdca-progress-label { font-size: 0.72rem; color: var(--txt-3); }
+
+        .no-pdca { text-align: center; padding: 2rem 1rem; color: var(--txt-3); font-size: 0.85rem; line-height: 1.7; }
+        .no-pdca i { font-size: 2rem; display:block; margin-bottom:0.75rem; opacity:0.3; }
+
+        .cloture-pill {
+            display:inline-flex; align-items:center; gap:6px;
+            font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+            background:rgba(239,68,68,0.08); color:#f87171; border: 1px solid rgba(239,68,68,0.25);
+            margin-left: auto;
+        }
+
+        /* ─── EMPTY STATE ─── */
+        .empty-state { text-align:center; padding:4rem 2rem; }
+        .empty-state i { font-size:2.5rem; display:block; margin-bottom:1rem; color:var(--txt-3); opacity:.4; }
+        .empty-state h4 { font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; color:var(--txt-2); margin-bottom:.5rem; }
+        .empty-state a {
+            display:inline-flex; align-items:center; gap:6px;
+            padding:.55rem 1.2rem; border-radius:9px;
+            background:rgba(56,189,248,0.15); color:var(--plan);
+            border:1px solid rgba(56,189,248,0.3);
+            text-decoration:none; font-size:.85rem; font-weight:600; margin-top:.5rem;
+        }
+
+        /* ─── FOOTER ─── */
+        footer { border-top: 1px solid var(--border); text-align: center; padding: 2rem; color: var(--txt-3); font-size: 0.78rem; }
+
+        /* ─── ANIMATIONS ─── */
+        @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+        .fade-up { opacity:0; animation:fadeUp 0.5s cubic-bezier(.22,1,.36,1) forwards; }
+        .d1{ animation-delay:0.05s } .d2{ animation-delay:0.1s } .d3{ animation-delay:0.15s } .d4{ animation-delay:0.2s }
+    </style>
+</head>
+<body>
+
+<div class="glow-bg"><span></span><span></span><span></span></div>
+
+<div class="layout">
+
+    <!-- ─── NAVBAR ─── -->
+    <nav class="nav">
+        <a class="nav-brand" href="/dashboard">
+            <img src="/static/baba.png" alt="Logo" style="width:40px;height:40px;border-radius:8px;object-fit:contain;border:1px solid rgba(255,255,255,.15);box-shadow:0 2px 10px rgba(52,152,219,.3);">
+            AeroChange Manager
+            <span class="chip">SGS</span>
+        </a>
+        <button class="nav-toggle" onclick="this.nextElementSibling.classList.toggle('open')">
+            <i class="bi bi-list"></i>
+        </button>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}"><i class="bi bi-speedometer2"></i> Tableau de bord</a>
+            <a href="/nouveau"><i class="bi bi-plus-circle"></i> Nouveau</a>
+            <a href="/risque"><i class="bi bi-exclamation-triangle"></i> Risque</a>
+            <a href="/pdca"><i class="bi bi-arrow-repeat"></i> PDCA</a>
+            <a href="#" class="active"><i class="bi bi-archive"></i> Registre</a>
+        </div>
+    </nav>
+
+    <!-- ─── HERO ─── -->
+    <div class="hero">
+        <div>
+            <div class="hero-eyebrow">Historique Complet</div>
+            <h1>Registre des <span class="accent">Changements</span></h1>
+            <p class="hero-sub">Changements & Cycles PDCA — suivi complet de chaque modification SGS.</p>
+        </div>
+        
+    </div>
+
+    <div class="container">
+
+        <!-- ─── STAT CARDS ─── -->
+        <div class="stats-grid fade-up d1">
+            <div class="stat-card s-total">
+                <div class="stat-icon"><i class="bi bi-list-ul"></i></div>
+                <div class="stat-value" id="statTotal">0</div>
+                <div class="stat-label">Total changements</div>
+            </div>
+            <div class="stat-card s-accept">
+                <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+                <div class="stat-value" id="statAccept">0</div>
+                <div class="stat-label">Risques acceptables</div>
+            </div>
+            <div class="stat-card s-tol">
+                <div class="stat-icon"><i class="bi bi-exclamation-circle"></i></div>
+                <div class="stat-value" id="statTol">0</div>
+                <div class="stat-label">Risques tolérables</div>
+            </div>
+            <div class="stat-card s-inol">
+                <div class="stat-icon"><i class="bi bi-x-circle"></i></div>
+                <div class="stat-value" id="statInol">0</div>
+                <div class="stat-label">Risques intolérables</div>
+            </div>
+        </div>
+
+        <!-- ─── FILTERS ─── -->
+        <div class="card fade-up d2">
+            <div class="card-title"><i class="bi bi-funnel"></i> Filtres</div>
+            <div class="filter-grid">
+                <div>
+                    <div class="field-label"><i class="bi bi-search"></i> Recherche</div>
+                    <input type="text" class="input" id="searchInput" placeholder="ID, description, responsable…">
+                </div>
+                <div>
+                    <div class="field-label">Type</div>
+                    <select class="input" id="typeFilter">
+                        <option value="">Tous les types</option>
+                        <option>Technologique</option>
+                        <option>Organisationnel</option>
+                        <option>Opérationnel</option>
+                        <option>Infrastructure</option>
+                        <option>Formation</option>
+                        <option>Réglementaire</option>
+                        <option>Humain</option>
+                        <option>Environnemental</option>
+                    </select>
+                </div>
+                <div>
+                    <div class="field-label">Statut</div>
+                    <select class="input" id="statusFilter">
+                        <option value="">Tous les statuts</option>
+                        <option>En attente</option>
+                        <option>Approuvé</option>
+                        <option>En cours</option>
+                        <option>Rejeté</option>
+                        <option>Clôturé</option>
+                    </select>
+                </div>
+                <div>
+                    <div class="field-label">Niveau de risque</div>
+                    <select class="input" id="risqueFilter">
+                        <option value="">Tous les niveaux</option>
+                        <option value="ACCEPTABLE">Acceptable</option>
+                        <option value="TOLÉRABLE">Tolérable</option>
+                        <option value="INTOLÉRABLE">Intolérable</option>
+                    </select>
+                </div>
+                <div class="filter-btns">
+                    <button class="btn btn-filter" id="applyBtn"><i class="bi bi-funnel"></i> Filtrer</button>
+                    <button class="btn btn-reset" id="resetBtn" title="Réinitialiser"><i class="bi bi-arrow-clockwise"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── TABLE ─── -->
+        <div class="table-card fade-up d3">
+            <div class="table-header">
+                <h6>
+                    <i class="bi bi-table" style="color:var(--txt-3)"></i>
+                    Liste des changements
+                    <span class="record-badge" id="recordCount">0 enregistrements</span>
+                </h6>
+                <div class="table-hint">
+                    <i class="bi bi-chevron-expand"></i> Cliquez sur une ligne pour les détails
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table id="mainTable">
+                    <thead>
+                        <tr>
+                            <th style="width:3%"></th>
+                            <th style="width:8%">ID</th>
+                            <th style="width:20%">Description</th>
+                            <th style="width:10%">Type</th>
+                            <th style="width:10%">Unité</th>
+                            <th style="width:12%">Responsable</th>
+                            <th style="width:8%">Date</th>
+                            <th style="width:9%">Risque</th>
+                            <th style="width:9%">Statut</th>
+                            <th style="width:10%">PDCA</th>
+                            <th style="width:7%">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+
+                        {% for c in changements %}
+                        {% set pdca = c.get('pdca', {}) or {} %}
+                        {% set phases = [
+                            pdca.get('plan_statut','En attente'),
+                            pdca.get('do_statut','En attente'),
+                            pdca.get('check_statut','En attente'),
+                            pdca.get('act_statut','En attente')
+                        ] %}
+                        {% set approved_count = phases | select("equalto", "Approuvé") | list | length %}
+                        {% set is_closed = pdca.get('cloture', false) %}
+                        {% set pct = (approved_count / 4 * 100) | int %}
+                        {% set display_title = c.get('titre') or c.get('description') or '—' %}
+                        {% set nr = c.get('niveau_risque','') %}
+                        {% set st = c.get('statut','—') %}
+
+                        <!-- MAIN ROW -->
+                        <tr class="change-row"
+                            data-id="{{ c.id }}"
+                            data-type="{{ c.get('type','') }}"
+                            data-statut="{{ c.get('statut','') }}"
+                            data-risque="{{ c.get('niveau_risque','') }}"
+                            onclick="toggleDetail('{{ c.id }}')"
+                            title="Voir les détails">
+
+                            <td><span class="expand-arrow" id="arrow-{{ c.id }}"><i class="bi bi-chevron-down"></i></span></td>
+
+                            <td><span class="row-id">#{{ c.id }}</span></td>
+
+                            <td>
+                                <div class="row-title">{{ display_title[:45] }}{% if display_title|length > 45 %}…{% endif %}</div>
+                                <div class="row-date-sub">{{ c.get('date_creation','—') }}</div>
+                            </td>
+
+                            <td><span class="type-chip">{{ c.get('type','—') }}</span></td>
+
+                            <td style="color:var(--txt-2);font-size:.83rem;">
+                                <i class="bi bi-building" style="color:var(--txt-3);margin-right:4px;"></i>{{ c.get('unite','—') }}
+                            </td>
+
+                            <td>
+                                <div class="resp-wrap">
+                                    <div class="mini-avatar">{{ (c.get('responsable','??')[:2])|upper }}</div>
+                                    <span style="font-size:.83rem;color:var(--txt-2);">{{ c.get('responsable','—') }}</span>
+                                </div>
+                            </td>
+
+                            <td style="font-size:.8rem;color:var(--txt-3);">{{ c.get('date_modification', c.get('date_creation','—')) }}</td>
+
+                            <td>
+                                {% if nr == 'ACCEPTABLE' %}
+                                    <span class="badge b-low"><i class="bi bi-circle-fill" style="font-size:.45rem;"></i>Acceptable</span>
+                                {% elif nr == 'TOLÉRABLE' %}
+                                    <span class="badge b-med"><i class="bi bi-circle-fill" style="font-size:.45rem;"></i>Tolérable</span>
+                                {% elif nr == 'INTOLÉRABLE' %}
+                                    <span class="badge b-high"><i class="bi bi-circle-fill" style="font-size:.45rem;"></i>Intolérable</span>
+                                {% else %}
+                                    <span class="badge b-na">N/A</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if st == 'Approuvé' %}
+                                    <span class="badge b-approved"><i class="bi bi-check-circle"></i>{{ st }}</span>
+                                {% elif st == 'En cours' %}
+                                    <span class="badge b-progress"><i class="bi bi-clock"></i>{{ st }}</span>
+                                {% elif st == 'En attente' %}
+                                    <span class="badge b-waiting"><i class="bi bi-hourglass"></i>{{ st }}</span>
+                                {% elif st == 'Rejeté' %}
+                                    <span class="badge b-rejected"><i class="bi bi-x-circle"></i>{{ st }}</span>
+                                {% elif st == 'Clôturé' %}
+                                    <span class="badge b-closed"><i class="bi bi-lock"></i>{{ st }}</span>
+                                {% else %}
+                                    <span class="badge b-waiting">{{ st }}</span>
+                                {% endif %}
+                            </td>
+
+                            <td onclick="event.stopPropagation()">
+                                {% if is_closed %}
+                                    <span class="badge b-pdca-closed"><i class="bi bi-lock-fill"></i>Clôturé</span>
+                                {% elif approved_count == 0 %}
+                                    <span class="badge b-pdca-wait" onclick="openPdcaOnly('{{ c.id }}')" title="Voir le cycle PDCA">
+                                        <i class="bi bi-hourglass"></i>Non démarré
+                                    </span>
+                                {% elif approved_count == 4 %}
+                                    <span class="badge b-pdca-done"><i class="bi bi-check-all"></i>Complet</span>
+                                {% else %}
+                                    <div class="pdca-bar-wrap">
+                                        <span class="badge b-pdca-prog"><i class="bi bi-arrow-repeat"></i>{{ approved_count }}/4</span>
+                                        <div class="pdca-mini-bar">
+                                            <div class="pdca-mini-fill" style="width:{{ pct }}%"></div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </td>
+
+                            <td onclick="event.stopPropagation()">
+                                <div class="acts">
+                                    <a href="/fiche/{{ c.id }}" class="act-btn act-view" title="Voir la fiche"><i class="bi bi-eye"></i></a>
+                                    <a href="/pdca" class="act-btn act-pdca" title="Gérer le PDCA"><i class="bi bi-arrow-repeat"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- DETAIL ROW -->
+                        <tr class="detail-row" id="detail-{{ c.id }}">
+                            <td colspan="11">
+                                <div class="detail-panel" id="panel-{{ c.id }}">
+
+                                    <!-- LEFT : Détails -->
+                                    <div class="panel-block panel-left">
+                                        <div class="panel-title pt-blue">
+                                            <i class="bi bi-file-earmark-text"></i> Détails du Changement
+                                            <span style="margin-left:auto;font-size:.7rem;color:var(--txt-3);font-weight:400;">#{{ c.id }}</span>
+                                        </div>
+
+                                        <div class="df">
+                                            <div class="df-label">Titre</div>
+                                            <div class="df-val">{{ c.get('titre','Non spécifié') }}</div>
+                                        </div>
+
+                                        <div class="df">
+                                            <div class="df-label">Description</div>
+                                            <div class="df-val df-desc">{{ c.get('description','Aucune description') }}</div>
+                                        </div>
+
+                                        <div class="df-row">
+                                            <div class="df">
+                                                <div class="df-label">Type</div>
+                                                <div class="df-val">{{ c.get('type','—') }}</div>
+                                            </div>
+                                            <div class="df">
+                                                <div class="df-label">Unité</div>
+                                                <div class="df-val">{{ c.get('unite','—') }}</div>
+                                            </div>
+                                            <div class="df">
+                                                <div class="df-label">Responsable</div>
+                                                <div class="df-val">{{ c.get('responsable','—') }}</div>
+                                            </div>
+                                            <div class="df">
+                                                <div class="df-label">Date implémentation</div>
+                                                <div class="df-val">{{ c.get('date_implementation','—') }}</div>
+                                            </div>
+                                        </div>
+
+                                        
+
+                                        <div class="df">
+                                            <div class="df-label">Justification</div>
+                                            <div class="df-val df-desc">{{ c.get('justification','—') }}</div>
+                                        </div>
+
+                                        <div class="panel-footer">
+                                            <a href="/fiche/{{ c.id }}" class="pf-btn pf-blue"><i class="bi bi-eye"></i> Voir la fiche</a>
+                                            <a href="/risque" class="pf-btn pf-amber"><i class="bi bi-exclamation-triangle"></i> Analyse risque</a>
+                                        </div>
+                                    </div>
+
+                                    <!-- RIGHT : PDCA -->
+                                    <div class="panel-block panel-right">
+                                        <div class="panel-title pt-purple">
+                                            <i class="bi bi-arrow-repeat"></i> Cycle PDCA
+                                            {% if is_closed %}
+                                                <span class="cloture-pill"><i class="bi bi-lock-fill"></i> Clôturé</span>
+                                            {% else %}
+                                                <span style="margin-left:auto;font-size:.7rem;color:var(--txt-3);font-weight:400;">{{ approved_count }}/4 phases</span>
+                                            {% endif %}
+                                        </div>
+
+                                        <div class="pdca-progress-track">
+                                            <div class="pdca-progress-fill" style="width:{{ pct }}%"></div>
+                                        </div>
+                                        <div class="pdca-progress-label" style="margin-bottom:.85rem;">{{ approved_count }} / 4 phases approuvées</div>
+
+                                        {% if c.get('pdca') %}
+                                        <div class="pdca-phases-grid">
+                                            <!-- PLAN -->
+                                            <div class="pdca-phase-mini pp-P">
+                                                <div class="pp-letter">
+                                                    P — Planifier
+                                                    <span class="pp-badge {% if pdca.get('plan_statut') == 'Approuvé' %}pb-appr{% elif pdca.get('plan_statut') == 'En cours' %}pb-prog{% elif pdca.get('plan_statut') == 'Rejeté' %}pb-rej{% else %}pb-wait{% endif %}">
+                                                        {{ pdca.get('plan_statut','En attente') }}
+                                                    </span>
+                                                </div>
+                                                <div class="pp-text">{{ pdca.get('plan_texte','Aucune donnée') or 'Aucune donnée' }}</div>
+                                            </div>
+                                            <!-- DO -->
+                                            <div class="pdca-phase-mini pp-D">
+                                                <div class="pp-letter">
+                                                    D — Déployer
+                                                    <span class="pp-badge {% if pdca.get('do_statut') == 'Approuvé' %}pb-appr{% elif pdca.get('do_statut') == 'En cours' %}pb-prog{% elif pdca.get('do_statut') == 'Rejeté' %}pb-rej{% else %}pb-wait{% endif %}">
+                                                        {{ pdca.get('do_statut','En attente') }}
+                                                    </span>
+                                                </div>
+                                                <div class="pp-text">{{ pdca.get('do_texte','Aucune donnée') or 'Aucune donnée' }}</div>
+                                            </div>
+                                            <!-- CHECK -->
+                                            <div class="pdca-phase-mini pp-C">
+                                                <div class="pp-letter">
+                                                    C — Contrôler
+                                                    <span class="pp-badge {% if pdca.get('check_statut') == 'Approuvé' %}pb-appr{% elif pdca.get('check_statut') == 'En cours' %}pb-prog{% elif pdca.get('check_statut') == 'Rejeté' %}pb-rej{% else %}pb-wait{% endif %}">
+                                                        {{ pdca.get('check_statut','En attente') }}
+                                                    </span>
+                                                </div>
+                                                <div class="pp-text">{{ pdca.get('check_texte','Aucune donnée') or 'Aucune donnée' }}</div>
+                                            </div>
+                                            <!-- ACT -->
+                                            <div class="pdca-phase-mini pp-A">
+                                                <div class="pp-letter">
+                                                    A — Agir
+                                                    <span class="pp-badge {% if pdca.get('act_statut') == 'Approuvé' %}pb-appr{% elif pdca.get('act_statut') == 'En cours' %}pb-prog{% elif pdca.get('act_statut') == 'Rejeté' %}pb-rej{% else %}pb-wait{% endif %}">
+                                                        {{ pdca.get('act_statut','En attente') }}
+                                                    </span>
+                                                </div>
+                                                <div class="pp-text">{{ pdca.get('act_texte','Aucune donnée') or 'Aucune donnée' }}</div>
+                                            </div>
+                                        </div>
+
+                                        {% if pdca.get('date_debut') %}
+                                        <div style="font-size:.73rem;color:var(--txt-3);margin-bottom:.5rem;">
+                                            <i class="bi bi-calendar3" style="margin-right:4px;"></i> Début PDCA : {{ pdca.get('date_debut') }}
+                                        </div>
+                                        {% endif %}
+
+                                        {% else %}
+                                        <div class="no-pdca">
+                                            <i class="bi bi-arrow-repeat"></i>
+                                            Aucun cycle PDCA enregistré.<br>
+                                            <small>Créez-en un via la page PDCA.</small>
+                                        </div>
+                                        {% endif %}
+
+                                        <div class="panel-footer">
+                                            <a href="/pdca" class="pf-btn pf-purple">
+                                                <i class="bi bi-pencil-square"></i>
+                                                {% if c.get('pdca') %}Modifier le PDCA{% else %}Créer un PDCA{% endif %}
+                                            </a>
+                                            {% if c.get('pdca') and not is_closed %}
+                                            <a href="/fiche/{{ c.id }}" class="pf-btn pf-green">
+                                                <i class="bi bi-lock"></i> Clôturer
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="11">
+                                <div class="empty-state">
+                                    <i class="bi bi-archive"></i>
+                                    <h4>Aucun changement enregistré</h4>
+                                    <a href="/nouveau"><i class="bi bi-plus-circle"></i> Créer un changement</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer>
+            <div>Registre SGS des Changements AeroChange — Version Opérationnelle</div>
+            <div style="margin-top:4px;opacity:.5;">Système de Gestion des Changements Aéronautiques · Classification : CONFIDENTIEL</div>
+        </footer>
+
+    </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   PANEL HELPERS
+══════════════════════════════════════════════ */
+function resetAllPanels() {
+    document.querySelectorAll('.detail-panel').forEach(function(panel) {
+        panel.style.gridTemplateColumns = '';
+        var left  = panel.querySelector('.panel-left');
+        var right = panel.querySelector('.panel-right');
+        if (left)  left.style.display  = '';
+        if (right) right.style.display = '';
+    });
+}
+
+function toggleDetail(id) {
+    var detailRow = document.getElementById('detail-' + id);
+    var arrow     = document.getElementById('arrow-' + id);
+    if (!detailRow) return;
+
+    var isOpen = detailRow.classList.contains('open');
+
+    document.querySelectorAll('.detail-row.open').forEach(function(r) { r.classList.remove('open'); });
+    document.querySelectorAll('.expand-arrow.open').forEach(function(a) { a.classList.remove('open'); });
+    resetAllPanels();
+
+    if (!isOpen) {
+        detailRow.classList.add('open');
+        if (arrow) arrow.classList.add('open');
+        detailRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+}
+
+function openPdcaOnly(id) {
+    var detailRow = document.getElementById('detail-' + id);
+    var arrow     = document.getElementById('arrow-' + id);
+    if (!detailRow) return;
+
+    document.querySelectorAll('.detail-row.open').forEach(function(r) { r.classList.remove('open'); });
+    document.querySelectorAll('.expand-arrow.open').forEach(function(a) { a.classList.remove('open'); });
+    resetAllPanels();
+
+    detailRow.classList.add('open');
+    if (arrow) arrow.classList.add('open');
+
+    var panel = detailRow.querySelector('.detail-panel');
+    if (panel) {
+        var left  = panel.querySelector('.panel-left');
+        var right = panel.querySelector('.panel-right');
+        if (left)  left.style.display  = 'none';
+        if (right) right.style.display = '';
+        panel.style.gridTemplateColumns = '1fr';
+    }
+
+    detailRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* ══════════════════════════════════════════════
+   STATS (calcul sur les lignes visibles)
+══════════════════════════════════════════════ */
+function computeStats() {
+    var rows    = Array.from(document.querySelectorAll('tr.change-row'));
+    var visible = rows.filter(function(r) { return r.style.display !== 'none'; });
+
+    document.getElementById('statTotal').textContent  = visible.length;
+    document.getElementById('statAccept').textContent = visible.filter(function(r) { return r.dataset.risque === 'ACCEPTABLE'; }).length;
+    document.getElementById('statTol').textContent    = visible.filter(function(r) { return r.dataset.risque === 'TOLÉRABLE'; }).length;
+    document.getElementById('statInol').textContent   = visible.filter(function(r) { return r.dataset.risque === 'INTOLÉRABLE'; }).length;
+
+    var n = visible.length;
+    document.getElementById('recordCount').textContent = n + ' enregistrement' + (n > 1 ? 's' : '');
+}
+
+/* ══════════════════════════════════════════════
+   FILTERS
+══════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', function() {
+    var searchInput  = document.getElementById('searchInput');
+    var typeFilter   = document.getElementById('typeFilter');
+    var statusFilter = document.getElementById('statusFilter');
+    var risqueFilter = document.getElementById('risqueFilter');
+    var tableBody    = document.getElementById('tableBody');
+
+    function filterRows() {
+        var search = searchInput.value.toLowerCase().trim();
+        var type   = typeFilter.value;
+        var status = statusFilter.value;
+        var risque = risqueFilter.value;
+
+        tableBody.querySelectorAll('tr.change-row').forEach(function(row) {
+            var id     = row.getAttribute('data-id')     || '';
+            var rType  = row.getAttribute('data-type')   || '';
+            var rStat  = row.getAttribute('data-statut') || '';
+            var rRisq  = row.getAttribute('data-risque') || '';
+            var text   = row.innerText.toLowerCase();
+            var detRow = document.getElementById('detail-' + id);
+
+            var show = true;
+            if (search && !text.includes(search) && !id.toLowerCase().includes(search)) show = false;
+            if (type   && rType !== type)   show = false;
+            if (status && rStat !== status) show = false;
+            if (risque && rRisq !== risque) show = false;
+
+            row.style.display = show ? '' : 'none';
+            if (detRow) {
+                if (!show) {
+                    detRow.classList.remove('open');
+                    detRow.style.display = 'none';
+                } else {
+                    detRow.style.display = '';
+                }
+            }
+        });
+
+        computeStats();
+    }
+
+    document.getElementById('applyBtn').addEventListener('click', filterRows);
+
+    searchInput.addEventListener('keyup', function(e) {
+        if (e.key === 'Enter') filterRows();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', function() {
+        searchInput.value = '';
+        typeFilter.value  = '';
+        statusFilter.value = '';
+        risqueFilter.value = '';
+        filterRows();
+    });
+
+    /* Stats initiales */
+    computeStats();
+});
+</script>
+
+</div>
+</body>
+</html>

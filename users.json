@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "username": "admin.aero",
+    "password": "demo123",
+    "role": "Administrateur",
+    "full_name": "Administrateur Système",
+    "department": "SGS",
+    "email": "admin@aerochange.tn"
+  },
+  {
+    "id": 2,
+    "username": "commandant",
+    "password": "demo123",
+    "role": "Commandant",
+    "full_name": "Commandant Martin",
+    "department": "Unité 31",
+    "email": "commandant@armee-air.tn"
+  },
+  {
+    "id": 3,
+    "username": "operateur",
+    "password": "demo123",
+    "role": "Opérateur",
+    "full_name": "Opérateur Technique",
+    "department": "Maintenance",
+    "email": "operateur@armee-air.tn"
+  },
+  {
+    "id": 4,
+    "username": "securite",
+    "password": "demo123",
+    "role": "Sécurité",
+    "full_name": "Responsable Sécurité",
+    "department": "Sécurité",
+    "email": "securite@armee-air.tn"
+  },
+  {
+    "id": 5,
+    "username": "qualite",
+    "password": "demo123",
+    "role": "Qualité",
+    "full_name": "Manager Qualité",
+    "department": "Qualité",
+    "email": "qualite@armee-air.tn"
+  }
+]

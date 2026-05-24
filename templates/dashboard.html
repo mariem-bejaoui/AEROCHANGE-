@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroChange — Tableau de Bord SGS</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy:    #001629;
+            --navy2:   #002244;
+            --navy3:   #003366;
+            --accent:  #1F618D;
+            --sky:     #3498DB;
+            --teal:    #1ABC9C;
+            --success: #27AE60;
+            --warning: #F39C12;
+            --danger:  #C0392B;
+            --text:    #dce8f5;
+            --muted:   #7fa8cc;
+            --border:  rgba(31,97,141,0.22);
+            --card:    rgba(0,26,51,0.72);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background: var(--navy);
+            color: var(--text);
+            min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse 90% 50% at 5% 0%,   rgba(31,97,141,.18) 0%, transparent 55%),
+                radial-gradient(ellipse 60% 35% at 95% 100%, rgba(26,188,156,.07) 0%, transparent 50%),
+                radial-gradient(ellipse 40% 25% at 50% 50%,  rgba(0,51,102,.12) 0%, transparent 60%);
+        }
+
+        /* ══ NAVBAR ══ */
+        .navbar {
+            background: linear-gradient(135deg, rgba(0,16,35,.97) 0%, rgba(0,34,68,.97) 100%);
+            border-bottom: 1px solid var(--border);
+            padding: .85rem 0;
+            backdrop-filter: blur(10px);
+        }
+        .navbar-brand {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700; font-size: 1.5rem; letter-spacing: 1px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .brand-emblem {
+            width: 38px; height: 38px; border-radius: 8px;
+            background: linear-gradient(135deg, var(--accent), var(--sky));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; color: #fff;
+            border: 1px solid rgba(255,255,255,.15);
+            box-shadow: 0 2px 10px rgba(52,152,219,.3);
+        }
+        .nav-link { 
+            color: rgba(255,255,255,.75) !important; font-weight: 500;
+            padding: .45rem .85rem !important; border-radius: 7px;
+            transition: all .2s; font-size: .88rem;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #fff !important;
+            background: rgba(52,152,219,.12);
+        }
+        .user-avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--sky));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: .75rem; color: #fff;
+            border: 2px solid rgba(255,255,255,.15);
+        }
+        .dropdown-menu {
+            background: #0d2035; border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(0,0,0,.4);
+        }
+        .dropdown-item { color: var(--text); font-size: .85rem; }
+        .dropdown-item:hover { background: rgba(52,152,219,.15); color: #fff; }
+        .dropdown-divider { border-color: var(--border); }
+
+        /* ══ HERO HEADER ══ */
+        .hero-header {
+            background: linear-gradient(135deg, var(--navy2) 0%, var(--navy3) 60%, rgba(31,97,141,.6) 100%);
+            padding: 2.5rem 0 2rem;
+            position: relative; overflow: hidden;
+            border-bottom: 1px solid var(--border);
+        }
+        .hero-header::before {
+            content: "";
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--sky), var(--teal), #9b59b6, var(--sky));
+            background-size: 200% 100%;
+            animation: shimmer 3s linear infinite;
+        }
+        @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+        .hero-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 2rem; font-weight: 700; letter-spacing: 1px;
+            background: linear-gradient(90deg, #fff 30%, var(--sky) 80%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .hero-sub { color: var(--muted); font-size: .9rem; margin-top: .3rem; }
+        .time-badge {
+            background: rgba(0,0,0,.3); border: 1px solid var(--border);
+            border-radius: 8px; padding: .5rem 1rem;
+            font-size: .82rem; color: var(--muted);
+            display: inline-flex; align-items: center; gap: 7px;
+        }
+
+        /* ══ STAT CARDS ══ */
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.5rem 1.6rem;
+            backdrop-filter: blur(8px);
+            transition: transform .25s, box-shadow .25s, border-color .25s;
+            position: relative; overflow: hidden;
+        }
+        .stat-card::after {
+            content: "";
+            position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+        }
+        .stat-card.total::after   { background: var(--sky); }
+        .stat-card.accept::after  { background: var(--success); }
+        .stat-card.tolere::after  { background: var(--warning); }
+        .stat-card.intol::after   { background: var(--danger); }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 32px rgba(0,0,0,.35);
+            border-color: rgba(52,152,219,.35);
+        }
+        .stat-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; margin-bottom: 1rem;
+        }
+        .si-blue   { background: rgba(52,152,219,.15);  color: var(--sky); }
+        .si-green  { background: rgba(39,174,96,.15);   color: #2ecc71; }
+        .si-orange { background: rgba(243,156,18,.15);  color: var(--warning); }
+        .si-red    { background: rgba(192,57,43,.15);   color: #e74c3c; }
+
+        .stat-value {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 2.6rem; font-weight: 700; line-height: 1;
+            color: #fff; margin-bottom: .3rem;
+        }
+        .stat-label {
+            font-size: .75rem; text-transform: uppercase; letter-spacing: .7px;
+            color: var(--muted); font-weight: 600;
+        }
+        .stat-trend {
+            font-size: .75rem; margin-top: .6rem;
+            display: flex; align-items: center; gap: 4px;
+        }
+        .stat-bar {
+            height: 5px; border-radius: 3px;
+            background: rgba(255,255,255,.07); overflow: hidden; margin-top: .7rem;
+        }
+        .stat-bar-fill { height: 100%; border-radius: 3px; }
+
+        /* ══ QUICK ACTIONS ══ */
+        .actions-row { margin-bottom: 2.5rem; }
+        .action-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.4rem 1.2rem;
+            text-align: center; text-decoration: none;
+            display: block; color: var(--text);
+            transition: transform .25s, box-shadow .25s, border-color .25s;
+            backdrop-filter: blur(6px);
+            position: relative; overflow: hidden;
+        }
+        .action-card::before {
+            content: "";
+            position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            transform: scaleX(0);
+            transition: transform .3s;
+        }
+        .action-card:hover::before { transform: scaleX(1); }
+        .ac-new::before    { background: var(--sky); }
+        .ac-pdca::before   { background: #9b59b6; }
+        .ac-risk::before   { background: var(--danger); }
+        .ac-reg::before    { background: var(--teal); }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,.3);
+            color: #fff;
+            border-color: rgba(52,152,219,.4);
+        }
+        .action-icon {
+            width: 52px; height: 52px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; margin: 0 auto 1rem;
+            transition: transform .25s;
+        }
+        .action-card:hover .action-icon { transform: scale(1.1) rotate(-5deg); }
+        .ai-blue   { background: rgba(52,152,219,.15);  color: var(--sky); border: 1px solid rgba(52,152,219,.25); }
+        .ai-purple { background: rgba(155,89,182,.15);  color: #b07fd4; border: 1px solid rgba(155,89,182,.25); }
+        .ai-red    { background: rgba(192,57,43,.15);   color: #e74c3c; border: 1px solid rgba(192,57,43,.25); }
+        .ai-teal   { background: rgba(26,188,156,.15);  color: var(--teal); border: 1px solid rgba(26,188,156,.25); }
+
+        .action-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem; font-weight: 700; letter-spacing: .4px;
+            margin-bottom: .3rem;
+        }
+        .action-sub { font-size: .75rem; color: var(--muted); line-height: 1.4; }
+
+        /* ══ TABLE SECTION ══ */
+        .section-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.1rem; font-weight: 700; letter-spacing: .6px;
+            color: #fff; text-transform: uppercase;
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 1.2rem;
+            padding-bottom: .7rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .section-title i { color: var(--sky); }
+
+        .table-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            backdrop-filter: blur(6px);
+        }
+        .table-card-head {
+            background: rgba(0,34,68,.4);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .table-card-head h6 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: .95rem; font-weight: 700; letter-spacing: .5px; margin: 0; color: #fff;
+        }
+        .table { color: var(--text); margin: 0; }
+        .table thead th {
+            background: rgba(0,34,68,.5);
+            border-bottom: 1px solid var(--border);
+            font-size: .75rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: .6px;
+            color: var(--muted); padding: .9rem 1.3rem;
+        }
+        .table tbody td {
+            padding: .9rem 1.3rem;
+            border-bottom: 1px solid rgba(31,97,141,.1);
+            font-size: .86rem; vertical-align: middle;
+        }
+        .table tbody tr { transition: background .15s; }
+        .table tbody tr:hover { background: rgba(31,97,141,.1); }
+        .table tbody tr:last-child td { border-bottom: none; }
+
+        /* ══ BADGES ══ */
+        .sbadge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: .22rem .7rem; border-radius: 20px;
+            font-size: .72rem; font-weight: 700; border: 1px solid;
+        }
+        .sb-low  { background: rgba(39,174,96,.15);  color: #2ecc71; border-color: rgba(39,174,96,.3); }
+        .sb-med  { background: rgba(243,156,18,.15); color: var(--warning); border-color: rgba(243,156,18,.3); }
+        .sb-high { background: rgba(192,57,43,.15);  color: #e74c3c; border-color: rgba(192,57,43,.3); }
+        .sb-na   { background: rgba(108,117,125,.15);color: #adb5bd; border-color: rgba(108,117,125,.3); }
+
+        .stbadge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: .22rem .7rem; border-radius: 20px;
+            font-size: .72rem; font-weight: 700; border: 1px solid;
+        }
+        .stb-ok     { background: rgba(39,174,96,.15);  color: #2ecc71; border-color: rgba(39,174,96,.3); }
+        .stb-prog   { background: rgba(52,152,219,.15); color: var(--sky); border-color: rgba(52,152,219,.3); }
+        .stb-wait   { background: rgba(243,156,18,.15); color: var(--warning); border-color: rgba(243,156,18,.3); }
+        .stb-rej    { background: rgba(192,57,43,.15);  color: #e74c3c; border-color: rgba(192,57,43,.3); }
+        .stb-closed { background: rgba(108,117,125,.15);color: #adb5bd; border-color: rgba(108,117,125,.3); }
+
+        .mini-avatar {
+            width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+            background: linear-gradient(135deg, var(--accent), var(--sky));
+            display: flex; align-items: center; justify-content: center;
+            font-size: .65rem; font-weight: 700; color: #fff;
+        }
+
+        /* PDCA mini bar */
+        .pdca-mini { display: flex; flex-direction: column; gap: 3px; min-width: 80px; }
+        .pdca-mini-bar {
+            height: 4px; border-radius: 2px;
+            background: rgba(255,255,255,.08); overflow: hidden;
+        }
+        .pdca-mini-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71, #f39c12, #9b59b6);
+        }
+
+        /* ══ CHARTS ROW ══ */
+        .chart-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px; padding: 1.5rem;
+            backdrop-filter: blur(6px);
+            height: 100%;
+        }
+        .chart-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: .9rem; font-weight: 700; letter-spacing: .5px;
+            color: var(--muted); text-transform: uppercase;
+            margin-bottom: 1.2rem;
+        }
+
+        /* Donut chart simulation */
+        .donut-wrap { position: relative; width: 130px; height: 130px; margin: 0 auto 1rem; }
+        .donut-svg { width: 130px; height: 130px; transform: rotate(-90deg); }
+        .donut-center {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+            text-align: center;
+        }
+        .donut-center .big { font-family: 'Rajdhani',sans-serif; font-size: 1.8rem; font-weight: 700; color: #fff; line-height: 1; }
+        .donut-center .sm  { font-size: .65rem; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+
+        .legend-row { display: flex; align-items: center; gap: 8px; margin-bottom: .5rem; font-size: .8rem; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+        /* Activity feed */
+        .activity-item {
+            display: flex; gap: 12px; align-items: flex-start;
+            padding: .7rem 0; border-bottom: 1px solid rgba(31,97,141,.1);
+        }
+        .activity-item:last-child { border-bottom: none; }
+        .activity-dot {
+            width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex-shrink: 0;
+        }
+        .activity-text { font-size: .82rem; line-height: 1.45; }
+        .activity-time { font-size: .7rem; color: var(--muted); margin-top: 2px; }
+
+        /* ══ FOOTER ══ */
+        footer {
+            margin-top: 3rem; padding: 1.8rem 0;
+            border-top: 1px solid var(--border);
+            color: var(--muted); font-size: .8rem; text-align: center;
+        }
+
+        /* ══ ANIMATIONS ══ */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .fu { animation: fadeUp .5s ease-out both; }
+        .fu-1 { animation-delay: .05s; }
+        .fu-2 { animation-delay: .12s; }
+        .fu-3 { animation-delay: .19s; }
+        .fu-4 { animation-delay: .26s; }
+        .fu-5 { animation-delay: .33s; }
+        .fu-6 { animation-delay: .40s; }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="/dashboard ">
+            <img src="/static/baba.png" alt="TAF" style="width:40px;height:40px;border-radius:8px;object-fit:contain;border:1px solid rgba(255,255,255,.15);box-shadow:0 2px 10px rgba(52,152,219,.3);">
+            AeroChange Manager 
+            <span class="badge ms-1" style="background:#d4af37;color:#000;font-size:.65rem;font-weight:700;"></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nb">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nb">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+                <li class="nav-item"><a class="nav-link active" href="#"><i class="bi bi-speedometer2 me-1"></i>Tableau de bord </a></li>
+                <li class="nav-item"><a class="nav-link" href="/nouveau"><i class="bi bi-plus-circle me-1"></i>Nouveau</a></li>
+                
+                <li class="nav-item"><a class="nav-link" href="/risque"><i class="bi bi-exclamation-triangle me-1"></i>Risque</a></li>
+                 <li class="nav-item"><a class="nav-link" href="/pdca"><i class="bi bi-arrow-repeat"></i> PDCA</a></li>
+                <li class="nav-item"><a class="nav-link" href="/registre"><i class="bi bi-archive me-1"></i>Registre</a></li>
+                <li class="nav-item dropdown ms-2">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown">
+                        <div class="user-avatar">{{ session.get('user','U')[:2]|upper }}</div>
+                        <span>{{ session.get('user','Utilisateur') }}</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#"><i class="bi bi-person-badge me-2"></i>Profil</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ══ HERO HEADER ══ -->
+<div class="hero-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3">
+            <div>
+                <div style="font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.4rem;">
+                    <i class="bi bi-shield-lock me-1"></i> Armée de l'Air Tunisienne 
+                </div>
+                <h1 class="hero-title">Tableau de Bord Opérationnel</h1>
+                <p class="hero-sub">Gestion des changements aéronautiques · Sécurité · Amélioration continue</p>
+            </div>
+            <div class="time-badge">
+                <i class="bi bi-clock"></i>
+                <span id="liveTime">—</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-4">
+
+    <!-- ══ STAT CARDS ══ -->
+    {% set nb_accept = changements|selectattr("niveau_risque","equalto","ACCEPTABLE")|list|length %}
+    {% set nb_tol    = changements|selectattr("niveau_risque","equalto","TOLÉRABLE")|list|length %}
+    {% set nb_intol  = changements|selectattr("niveau_risque","equalto","INTOLÉRABLE")|list|length %}
+    {% set nb_total  = changements|length %}
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3 fu fu-1">
+            <div class="stat-card total">
+                <div class="stat-icon si-blue"><i class="bi bi-clipboard-data"></i></div>
+                <div class="stat-value">{{ nb_total }}</div>
+                <div class="stat-label">Changements totaux</div>
+                <div class="stat-trend" style="color:var(--sky);">
+                    <i class="bi bi-graph-up"></i> Base de données SGS
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 fu fu-2">
+            <div class="stat-card accept">
+                <div class="stat-icon si-green"><i class="bi bi-check-circle"></i></div>
+                <div class="stat-value">{{ nb_accept }}</div>
+                <div class="stat-label">Risques acceptables</div>
+                <div class="stat-bar">
+                    <div class="stat-bar-fill" style="background:var(--success);width: {% if nb_total > 0 %}{{ (nb_accept/nb_total*100)|int }}{% else %}0{% endif %}%;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 fu fu-3">
+            <div class="stat-card tolere">
+                <div class="stat-icon si-orange"><i class="bi bi-exclamation-circle"></i></div>
+                <div class="stat-value">{{ nb_tol }}</div>
+                <div class="stat-label">Risques tolérables</div>
+                <div class="stat-bar">
+                    <div class="stat-bar-fill" style="background:var(--warning);width: {% if nb_total > 0 %}{{ (nb_tol/nb_total*100)|int }}{% else %}0{% endif %}%;"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3 fu fu-4">
+            <div class="stat-card intol">
+                <div class="stat-icon si-red"><i class="bi bi-x-octagon"></i></div>
+                <div class="stat-value">{{ risques }}</div>
+                <div class="stat-label">Risques intolérables</div>
+                <div class="stat-bar">
+                    <div class="stat-bar-fill" style="background:var(--danger);width: {% if nb_total > 0 %}{{ (risques/nb_total*100)|int }}{% else %}0{% endif %}%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ QUICK ACTIONS ══ -->
+    <div class="row g-3 actions-row fu fu-5">
+        <div class="col-6 col-md-3">
+            <a href="/nouveau" class="action-card ac-new">
+                <div class="action-icon ai-blue"><i class="bi bi-plus-lg"></i></div>
+                <div class="action-title">Nouveau Changement</div>
+                <div class="action-sub">Initier un nouveau processus de changement technique</div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="/pdca" class="action-card ac-pdca">
+                <div class="action-icon ai-purple"><i class="bi bi-arrow-repeat"></i></div>
+                <div class="action-title">Cycle PDCA</div>
+                <div class="action-sub">Suivi de l'amélioration continue des processus</div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="/risque" class="action-card ac-risk">
+                <div class="action-icon ai-red"><i class="bi bi-shield-exclamation"></i></div>
+                <div class="action-title">Analyse de Risque</div>
+                <div class="action-sub">Évaluation des risques opérationnels SGS</div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="/registre" class="action-card ac-reg">
+                <div class="action-icon ai-teal"><i class="bi bi-archive"></i></div>
+                <div class="action-title">Registre</div>
+                <div class="action-sub">Historique complet des changements enregistrés</div>
+            </a>
+        </div>
+    </div>
+
+    <!-- ══ CHARTS + ACTIVITY ROW ══ -->
+    <div class="row g-3 mb-4 fu fu-5">
+
+        <!-- Donut risques -->
+        <div class="col-md-4">
+            <div class="chart-card">
+                <div class="chart-title"><i class="bi bi-pie-chart me-2"></i>Répartition des risques</div>
+                <div class="donut-wrap">
+                    <svg class="donut-svg" viewBox="0 0 42 42">
+                        {% set r = 15.9155 %}
+                        {% set circ = 100 %}
+                        {% if nb_total > 0 %}
+                            {% set pct_a = (nb_accept / nb_total * 100) %}
+                            {% set pct_t = (nb_tol    / nb_total * 100) %}
+                            {% set pct_i = (risques   / nb_total * 100) %}
+                            {% set pct_n = 100 - pct_a - pct_t - pct_i %}
+                        {% else %}
+                            {% set pct_a = 0 %}{% set pct_t = 0 %}{% set pct_i = 0 %}{% set pct_n = 100 %}
+                        {% endif %}
+                        <!-- Background -->
+                        <circle cx="21" cy="21" r="{{ r }}" fill="transparent" stroke="rgba(255,255,255,.06)" stroke-width="3.5"/>
+                        <!-- N/A -->
+                        {% if pct_n > 0 %}
+                        <circle cx="21" cy="21" r="{{ r }}" fill="transparent"
+                            stroke="#3d4a56" stroke-width="3.5"
+                            stroke-dasharray="{{ pct_n }} {{ 100 - pct_n }}"
+                            stroke-dashoffset="{{ 25 }}" stroke-linecap="round"/>
+                        {% endif %}
+                        <!-- Acceptable -->
+                        {% if pct_a > 0 %}
+                        <circle cx="21" cy="21" r="{{ r }}" fill="transparent"
+                            stroke="#27ae60" stroke-width="3.5"
+                            stroke-dasharray="{{ pct_a }} {{ 100 - pct_a }}"
+                            stroke-dashoffset="{{ 25 + pct_n }}" stroke-linecap="round"/>
+                        {% endif %}
+                        <!-- Tolérable -->
+                        {% if pct_t > 0 %}
+                        <circle cx="21" cy="21" r="{{ r }}" fill="transparent"
+                            stroke="#f39c12" stroke-width="3.5"
+                            stroke-dasharray="{{ pct_t }} {{ 100 - pct_t }}"
+                            stroke-dashoffset="{{ 25 + pct_n + pct_a }}" stroke-linecap="round"/>
+                        {% endif %}
+                        <!-- Intolérable -->
+                        {% if pct_i > 0 %}
+                        <circle cx="21" cy="21" r="{{ r }}" fill="transparent"
+                            stroke="#c0392b" stroke-width="3.5"
+                            stroke-dasharray="{{ pct_i }} {{ 100 - pct_i }}"
+                            stroke-dashoffset="{{ 25 + pct_n + pct_a + pct_t }}" stroke-linecap="round"/>
+                        {% endif %}
+                    </svg>
+                    <div class="donut-center">
+                        <div class="big">{{ nb_total }}</div>
+                        <div class="sm">Total</div>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <div class="legend-row"><div class="legend-dot" style="background:#27ae60;"></div><span>Acceptable — {{ nb_accept }}</span></div>
+                    <div class="legend-row"><div class="legend-dot" style="background:#f39c12;"></div><span>Tolérable — {{ nb_tol }}</span></div>
+                    <div class="legend-row"><div class="legend-dot" style="background:#c0392b;"></div><span>Intolérable — {{ risques }}</span></div>
+                    <div class="legend-row"><div class="legend-dot" style="background:#3d4a56;"></div><span>Non évalué — {{ nb_total - nb_accept - nb_tol - risques }}</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statuts changements -->
+        <div class="col-md-4">
+            <div class="chart-card">
+                <div class="chart-title"><i class="bi bi-bar-chart me-2"></i>Statuts des changements</div>
+                {% set nb_approuve  = changements|selectattr("statut","equalto","Approuvé")|list|length %}
+                {% set nb_encours   = changements|selectattr("statut","equalto","En cours")|list|length %}
+                {% set nb_attente   = changements|selectattr("statut","equalto","En attente")|list|length %}
+                {% set nb_cloture   = changements|selectattr("statut","equalto","Clôturé")|list|length %}
+                {% set nb_rejete    = changements|selectattr("statut","equalto","Rejeté")|list|length %}
+
+                {% for label, val, color in [
+                    ('Approuvé',   nb_approuve, '#2ecc71'),
+                    ('En attente', nb_attente,  '#f39c12'),
+                    ('En cours',   nb_encours,  '#3498db'),
+                    ('Clôturé',    nb_cloture,  '#adb5bd'),
+                    ('Rejeté',     nb_rejete,   '#e74c3c')
+                ] %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span style="font-size:.8rem;">{{ label }}</span>
+                        <span style="font-size:.8rem;font-weight:700;color: {{ color }};">{{ val }}</span>
+                    </div>
+                    <div class="stat-bar" style="height:7px;">
+                        <div class="stat-bar-fill" style="background: {{ color }};width: {% if nb_total > 0 %}{{ (val/nb_total*100)|int }}{% else %}0{% endif %}%;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Activité récente -->
+        <div class="col-md-4">
+            <div class="chart-card">
+                <div class="chart-title"><i class="bi bi-activity me-2"></i>Activité récente</div>
+                <div style="max-height:230px;overflow-y:auto;">
+                {% for c in changements[-5:]|reverse %}
+                <div class="activity-item">
+                    <div class="activity-dot" style="background:
+                        {% if c.get('niveau_risque') == 'INTOLÉRABLE' %}#e74c3c
+                        {% elif c.get('niveau_risque') == 'TOLÉRABLE' %}#f39c12
+                        {% elif c.get('niveau_risque') == 'ACCEPTABLE' %}#2ecc71
+                        {% else %}#adb5bd{% endif %};"></div>
+                    <div>
+                        <div class="activity-text">
+                            <strong style="color:#fff;">{{ (c.get('titre') or c.get('description','—'))[:35] }}{% if (c.get('titre') or '')|length > 35 %}…{% endif %}</strong><br>
+                            <span style="color:var(--muted);">{{ c.get('type','—') }} · {{ c.get('unite','—') }}</span>
+                        </div>
+                        <div class="activity-time"><i class="bi bi-calendar3 me-1"></i>{{ c.get('date_creation','—') }}</div>
+                    </div>
+                </div>
+                {% else %}
+                <div style="color:var(--muted);font-size:.83rem;text-align:center;padding:2rem 0;">
+                    <i class="bi bi-inbox display-6 d-block mb-2" style="opacity:.3;"></i>
+                    Aucun changement enregistré
+                </div>
+                {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ TABLE CHANGEMENTS RÉCENTS ══ -->
+    <div class="fu fu-6">
+        <div class="section-title">
+            <i class="bi bi-clock-history"></i> Changements récents
+            <span class="ms-auto" style="font-size:.75rem;color:var(--muted);font-weight:400;font-family:'Exo 2',sans-serif;text-transform:none;letter-spacing:0;">
+                {{ nb_total }} enregistrement{{ 's' if nb_total != 1 }}
+            </span>
+        </div>
+
+        <div class="table-card">
+            <div class="table-card-head">
+                <h6><i class="bi bi-table me-2"></i>Derniers changements enregistrés</h6>
+                <a href="/registre" style="font-size:.78rem;color:var(--sky);text-decoration:none;font-weight:600;">
+                    Voir tout <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Titre / Description</th>
+                            <th>Type</th>
+                            <th>Unité</th>
+                            <th>Responsable</th>
+                            <th>Risque</th>
+                            <th>Statut</th>
+                            <th>PDCA</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for c in changements[-8:]|reverse %}
+                    {% set pdca = c.get('pdca', {}) %}
+                    {% set phases = [pdca.get('plan_statut','En attente'), pdca.get('do_statut','En attente'), pdca.get('check_statut','En attente'), pdca.get('act_statut','En attente')] %}
+                    {% set appr = phases | select("equalto", "Approuvé") | list | length %}
+                    <tr>
+                        <td><strong style="color:var(--sky);font-family:'Rajdhani',sans-serif;">#{{ c.id }}</strong></td>
+                        <td>
+                            {% set t = c.get('titre') or c.get('description') or '—' %}
+                            <div style="font-weight:600;font-size:.85rem;">{{ t[:40] }}{% if t|length > 40 %}…{% endif %}</div>
+                            <small style="color:var(--muted);">{{ c.get('date_creation','—') }}</small>
+                        </td>
+                        <td>
+                            <span style="background:rgba(52,152,219,.1);color:var(--sky);padding:.15rem .55rem;border-radius:5px;font-size:.74rem;font-weight:600;">
+                                {{ c.get('type','—') }}
+                            </span>
+                        </td>
+                        <td style="font-size:.83rem;"><i class="bi bi-building me-1" style="color:var(--muted);"></i>{{ c.get('unite','—') }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="mini-avatar">{{ (c.get('responsable','??')[:2])|upper }}</div>
+                                <span style="font-size:.82rem;">{{ c.get('responsable','—') }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            {% set nr = c.get('niveau_risque','') %}
+                            {% if nr == 'ACCEPTABLE' %}<span class="sbadge sb-low"><i class="bi bi-circle-fill" style="font-size:.4rem;"></i>Acceptable</span>
+                            {% elif nr == 'TOLÉRABLE' %}<span class="sbadge sb-med"><i class="bi bi-circle-fill" style="font-size:.4rem;"></i>Tolérable</span>
+                            {% elif nr == 'INTOLÉRABLE' %}<span class="sbadge sb-high"><i class="bi bi-circle-fill" style="font-size:.4rem;"></i>Intolérable</span>
+                            {% else %}<span class="sbadge sb-na">N/A</span>{% endif %}
+                        </td>
+                        <td>
+                            {% set st = c.get('statut','—') %}
+                            {% if st == 'Approuvé' %}<span class="stbadge stb-ok"><i class="bi bi-check-circle"></i>{{ st }}</span>
+                            {% elif st == 'En cours' %}<span class="stbadge stb-prog"><i class="bi bi-clock"></i>{{ st }}</span>
+                            {% elif st == 'En attente' %}<span class="stbadge stb-wait"><i class="bi bi-hourglass"></i>{{ st }}</span>
+                            {% elif st == 'Rejeté' %}<span class="stbadge stb-rej"><i class="bi bi-x-circle"></i>{{ st }}</span>
+                            {% elif st == 'Clôturé' %}<span class="stbadge stb-closed"><i class="bi bi-lock"></i>{{ st }}</span>
+                            {% else %}<span class="stbadge stb-wait">{{ st }}</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if c.get('pdca') %}
+                            <div class="pdca-mini">
+                                <span style="font-size:.68rem;color:var(--muted);">{{ appr }}/4</span>
+                                <div class="pdca-mini-bar">
+                                    <div class="pdca-mini-fill" style="width:{{ (appr/4*100)|int }}%;"></div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <span style="font-size:.72rem;color:var(--muted);">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="/fiche/{{ c.id }}"
+                               style="background:rgba(52,152,219,.1);color:var(--sky);border:1px solid rgba(52,152,219,.25);border-radius:6px;padding:.25rem .65rem;font-size:.75rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:all .2s;"
+                               onmouseover="this.style.background='rgba(52,152,219,.25)';this.style.color='#fff'"
+                               onmouseout="this.style.background='rgba(52,152,219,.1)';this.style.color='var(--sky)'">
+                                <i class="bi bi-eye"></i> Voir
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5">
+                            <i class="bi bi-inbox" style="font-size:2rem;opacity:.3;display:block;margin-bottom:.8rem;"></i>
+                            <span style="color:var(--muted);">Aucun changement enregistré — <a href="/nouveau" style="color:var(--sky);">créer le premier</a></span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p class="mb-1">Système de Gestion des Changements <strong>AeroChange Manager </strong> — Version Opérationnelle</p>
+        <p style="opacity:.6;font-size:.75rem;">Armée de l'Air Tunisienne · Classification : CONFIDENTIEL · Accès restreint aux personnels autorisés</p>
+    </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Horloge en direct
+function updateClock() {
+    const now = new Date();
+    const date = now.toLocaleDateString('fr-FR', { weekday:'long', day:'2-digit', month:'long', year:'numeric' });
+    const time = now.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
+    document.getElementById('liveTime').textContent = date + '  ·  ' + time;
+}
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+</body>
+</html>

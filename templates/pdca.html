@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cycle PDCA — AeroChange Manager </title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep:    #04090f;
+            --bg-mid:     #07111d;
+            --bg-card:    #0b1825;
+            --bg-glass:   rgba(11,24,37,0.85);
+            --border:     rgba(255,255,255,0.06);
+            --border-glow:rgba(56,189,248,0.25);
+
+            --plan-h: 210deg;
+            --do-h:   150deg;
+            --check-h:40deg;
+            --act-h:  280deg;
+
+            --plan:   hsl(var(--plan-h)  90% 60%);
+            --do:     hsl(var(--do-h)    75% 55%);
+            --check:  hsl(var(--check-h) 95% 60%);
+            --act:    hsl(var(--act-h)   65% 65%);
+            --danger: #ef4444;
+            --success:#22c55e;
+
+            --txt:   #e8edf5;
+            --txt-2: #8aa0b8;
+            --txt-3: #4e6278;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg-deep);
+            color: var(--txt);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ─── NOISE OVERLAY ─── */
+        body::before {
+            content:'';
+            position:fixed; inset:0; z-index:0; pointer-events:none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+            opacity: 0.025;
+        }
+
+        /* ─── AMBIENT GLOWS ─── */
+        .glow-bg {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            overflow: hidden;
+        }
+        .glow-bg span {
+            position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.12;
+        }
+        .glow-bg span:nth-child(1){ width:600px;height:600px;top:-100px;left:-150px; background:var(--plan);}
+        .glow-bg span:nth-child(2){ width:500px;height:500px;bottom:-80px;right:-100px; background:var(--act);}
+        .glow-bg span:nth-child(3){ width:400px;height:400px;top:40%;left:55%; background:var(--do);}
+
+        /* ─── LAYOUT ─── */
+        .layout { position: relative; z-index: 1; }
+
+        /* ─── NAVBAR ─── */
+        .nav {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 1rem 2rem;
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .nav-brand {
+            display: flex; align-items: center; gap: 10px;
+            font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.15rem;
+            color: var(--txt); text-decoration: none; letter-spacing: -0.02em;
+        }
+        .nav-brand .chip {
+            font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em;
+            padding: 3px 10px; border-radius: 20px;
+            background: linear-gradient(135deg, #d4af37, #f5cc5a);
+            color: #1a1100;
+        }
+        .nav-links { display: flex; align-items: center; gap: 0.25rem; }
+        .nav-links a {
+            color: var(--txt-2); text-decoration: none; font-size: 0.875rem;
+            padding: 0.45rem 0.85rem; border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--txt); background: rgba(255,255,255,0.07);
+        }
+        .nav-links a.active { color: var(--plan); }
+        .avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: linear-gradient(135deg, #1e6fa3, #38bdf8);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.7rem;
+            color: white; border: 2px solid rgba(56,189,248,0.3);
+        }
+
+        /* ─── HERO ─── */
+        .hero {
+            padding: 3.5rem 2rem 2rem;
+            max-width: 1200px; margin: 0 auto;
+            display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2rem;
+        }
+        .hero-eyebrow {
+            font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em;
+            color: var(--plan); text-transform: uppercase; margin-bottom: 0.75rem;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .hero-eyebrow::before {
+            content:''; display:inline-block; width:24px; height:2px;
+            background: var(--plan); border-radius:2px;
+        }
+        .hero h1 {
+            font-family: 'Syne', sans-serif; font-size: clamp(2rem,4vw,3rem);
+            font-weight: 800; line-height: 1.1; letter-spacing: -0.03em;
+            color: var(--txt);
+        }
+        .hero h1 .accent { color: var(--plan); }
+        .hero-sub {
+            margin-top: 0.75rem; color: var(--txt-2); font-size: 0.95rem;
+            max-width: 520px; line-height: 1.7;
+        }
+        .live-badge {
+            display: flex; align-items: center; gap: 8px;
+            padding: 0.5rem 1rem; border-radius: 30px;
+            background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.25);
+            font-size: 0.8rem; color: var(--plan);
+            font-weight: 500; white-space: nowrap;
+        }
+        .live-dot {
+            width: 8px; height: 8px; border-radius: 50%; background: var(--plan);
+            animation: pulse 2s ease infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+
+        /* ─── CONTAINER ─── */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem 4rem; }
+
+        /* ─── CARD ─── */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            position: relative; overflow: hidden;
+        }
+        .card::after {
+            content:''; position:absolute; inset:0; border-radius:20px; pointer-events:none;
+            background: linear-gradient(145deg, rgba(255,255,255,0.03) 0%, transparent 60%);
+        }
+        .card-title {
+            font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700;
+            color: var(--txt); display: flex; align-items: center; gap: 10px;
+            margin-bottom: 1.5rem; letter-spacing: -0.01em;
+        }
+        .card-title i { color: var(--txt-3); font-size: 1rem; }
+
+        /* ─── PDCA WHEEL VISUAL ─── */
+        .wheel-section {
+            display: grid; grid-template-columns: auto 1fr; gap: 3rem; align-items: center;
+        }
+        @media(max-width:768px){ .wheel-section{ grid-template-columns:1fr; } }
+
+        .wheel-svg-wrap {
+            width: 220px; height: 220px; position: relative; flex-shrink: 0;
+        }
+        .wheel-svg-wrap svg { width:100%; height:100%; }
+
+        .wheel-steps {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+        }
+        .wheel-step {
+            border-radius: 14px; padding: 1.2rem;
+            border: 1px solid var(--border);
+            transition: border-color 0.3s, transform 0.3s;
+            cursor: default;
+        }
+        .wheel-step:hover { transform: translateY(-3px); }
+        .ws-plan  { border-color: hsla(var(--plan-h),90%,60%,0.2); background: hsla(var(--plan-h),90%,60%,0.04); }
+        .ws-do    { border-color: hsla(var(--do-h),75%,55%,0.2);   background: hsla(var(--do-h),75%,55%,0.04); }
+        .ws-check { border-color: hsla(var(--check-h),95%,60%,0.2);background: hsla(var(--check-h),95%,60%,0.04); }
+        .ws-act   { border-color: hsla(var(--act-h),65%,65%,0.2);  background: hsla(var(--act-h),65%,65%,0.04); }
+        .ws-plan:hover  { border-color: var(--plan); }
+        .ws-do:hover    { border-color: var(--do); }
+        .ws-check:hover { border-color: var(--check); }
+        .ws-act:hover   { border-color: var(--act); }
+
+        .ws-letter {
+            font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+            line-height: 1; margin-bottom: 0.25rem;
+        }
+        .ws-plan  .ws-letter { color: var(--plan); }
+        .ws-do    .ws-letter { color: var(--do); }
+        .ws-check .ws-letter { color: var(--check); }
+        .ws-act   .ws-letter { color: var(--act); }
+
+        .ws-name { font-family:'Syne',sans-serif; font-weight:700; font-size:0.85rem; color:var(--txt); margin-bottom:4px; }
+        .ws-desc { font-size:0.78rem; color:var(--txt-2); line-height:1.5; }
+        .ws-badge {
+            display:inline-flex; align-items:center; gap:5px;
+            font-size:0.68rem; font-weight:600; padding:2px 8px; border-radius:20px; margin-top:8px;
+            background:rgba(255,255,255,0.07); color:var(--txt-3);
+        }
+
+        /* ─── PROGRESS BAR ─── */
+        .progress-track {
+            height: 6px; border-radius: 3px; background: rgba(255,255,255,0.07);
+            overflow: hidden; margin: 1.5rem 0 0;
+        }
+        .progress-fill {
+            height: 100%; border-radius: 3px;
+            background: linear-gradient(90deg, var(--plan), var(--do), var(--check), var(--act));
+            transition: width 0.6s cubic-bezier(.22,1,.36,1);
+        }
+        .progress-labels {
+            display:flex; justify-content:space-between;
+            font-size:0.7rem; color:var(--txt-3); margin-top:6px;
+        }
+
+        /* ─── LOAD CHANGE ─── */
+        .load-row {
+            display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: flex-end;
+        }
+        .field-label {
+            font-size: 0.78rem; font-weight: 600; color: var(--txt-2);
+            letter-spacing: 0.05em; text-transform: uppercase;
+            margin-bottom: 0.5rem; display:flex; align-items:center; gap:6px;
+        }
+        .field-label i { color: var(--txt-3); }
+        .input {
+            width:100%; background: rgba(0,0,0,0.35); border: 1px solid var(--border);
+            border-radius: 10px; padding: 0.7rem 1rem;
+            color: var(--txt); font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        .input:focus { border-color: var(--plan); box-shadow: 0 0 0 3px hsla(var(--plan-h),90%,60%,0.12); }
+        .input::placeholder { color: var(--txt-3); }
+        .input:disabled { opacity:0.5; cursor:not-allowed; }
+        select.input { cursor: pointer; }
+
+        textarea.input { min-height: 120px; resize: vertical; line-height: 1.6; }
+
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 0.7rem 1.3rem; border-radius: 10px; border: none; cursor: pointer;
+            font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 500;
+            transition: all 0.2s; white-space: nowrap;
+        }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+        .btn-load { background: rgba(56,189,248,0.15); color: var(--plan); border: 1px solid rgba(56,189,248,0.3); }
+        .btn-load:hover:not(:disabled) { background: rgba(56,189,248,0.25); transform: translateY(-2px); }
+        .btn-save { background: linear-gradient(135deg,#166534,#22c55e); color:white; font-weight:600; }
+        .btn-save:hover:not(:disabled) { transform: translateY(-2px); box-shadow:0 8px 24px rgba(34,197,94,0.3); }
+        .btn-close-cycle { background: linear-gradient(135deg,#7f1d1d,var(--danger)); color:white; font-weight:600; }
+        .btn-close-cycle:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 8px 24px rgba(239,68,68,0.3); }
+
+        /* ─── CHANGE INFO ─── */
+        .change-info {
+            border-radius: 12px; padding: 1.2rem 1.5rem;
+            background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+            display: none;
+        }
+        .change-info h6 { font-family:'Syne',sans-serif; font-size:0.8rem; font-weight:700; color:var(--txt-2); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.75rem; }
+        .change-info-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem 2rem; }
+        .ci-item { font-size:0.85rem; color:var(--txt-2); }
+        .ci-item strong { color:var(--txt); font-weight:500; }
+
+        /* ─── PDCA PHASES ─── */
+        .phase {
+            border-radius: 16px; padding: 1.75rem;
+            border: 1px solid var(--border); margin-bottom: 1.25rem;
+            position: relative; overflow: hidden;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .phase:hover { box-shadow: 0 0 0 1px rgba(255,255,255,0.06); }
+        .phase::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; }
+
+        .phase-plan   { background:hsla(var(--plan-h),90%,60%,0.04);  border-color:hsla(var(--plan-h),90%,60%,0.15); }
+        .phase-do     { background:hsla(var(--do-h),75%,55%,0.04);    border-color:hsla(var(--do-h),75%,55%,0.15); }
+        .phase-check  { background:hsla(var(--check-h),95%,60%,0.04); border-color:hsla(var(--check-h),95%,60%,0.15); }
+        .phase-act    { background:hsla(var(--act-h),65%,65%,0.04);   border-color:hsla(var(--act-h),65%,65%,0.15); }
+
+        .phase-plan::before   { background:var(--plan); }
+        .phase-do::before     { background:var(--do); }
+        .phase-check::before  { background:var(--check); }
+        .phase-act::before    { background:var(--act); }
+
+        .phase-plan:hover   { border-color:hsla(var(--plan-h),90%,60%,0.4); }
+        .phase-do:hover     { border-color:hsla(var(--do-h),75%,55%,0.4); }
+        .phase-check:hover  { border-color:hsla(var(--check-h),95%,60%,0.4); }
+        .phase-act:hover    { border-color:hsla(var(--act-h),65%,65%,0.4); }
+
+        .phase-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.2rem; flex-wrap:wrap; gap:0.75rem; }
+        .phase-identity { display:flex; align-items:center; gap:1rem; }
+        .phase-icon-wrap {
+            width:44px; height:44px; border-radius:12px;
+            display:flex; align-items:center; justify-content:center; font-size:1.2rem;
+            flex-shrink:0;
+        }
+        .pi-plan  { background:hsla(var(--plan-h),90%,60%,0.15); color:var(--plan); }
+        .pi-do    { background:hsla(var(--do-h),75%,55%,0.15);   color:var(--do); }
+        .pi-check { background:hsla(var(--check-h),95%,60%,0.15);color:var(--check); }
+        .pi-act   { background:hsla(var(--act-h),65%,65%,0.15);  color:var(--act); }
+
+        .phase-name {
+            font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; color:var(--txt);
+        }
+        .phase-sub { font-size:0.8rem; color:var(--txt-2); margin-top:1px; }
+
+        /* STATUS PILL */
+        .pill {
+            display:inline-flex; align-items:center; gap:5px;
+            padding:4px 12px; border-radius:20px; font-size:0.72rem; font-weight:600;
+            border: 1px solid;
+        }
+        .pill-wait   { background:rgba(255,255,255,0.04); color:var(--txt-3); border-color:var(--txt-3); }
+        .pill-prog   { background:hsla(var(--check-h),95%,60%,0.1); color:var(--check); border-color:var(--check); }
+        .pill-appr   { background:hsla(var(--do-h),75%,55%,0.1); color:var(--do); border-color:var(--do); }
+        .pill-reject { background:rgba(239,68,68,0.1); color:var(--danger); border-color:var(--danger); }
+        .pill-closed { background:rgba(239,68,68,0.08); color:var(--danger); border-color:rgba(239,68,68,0.5); }
+
+        .phase-body { display:grid; grid-template-columns:auto 1fr; gap:1.5rem; }
+        @media(max-width:600px){ .phase-body{grid-template-columns:1fr;} }
+
+        .select-wrap { }
+        .select-label { font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--txt-3); margin-bottom:6px; }
+        select.phase-select {
+            background:rgba(0,0,0,0.4); border:1px solid var(--border);
+            border-radius:9px; padding:0.55rem 0.9rem; color:var(--txt);
+            font-family:'DM Sans',sans-serif; font-size:0.85rem;
+            outline:none; cursor:pointer; min-width:170px;
+            transition:border-color 0.2s;
+        }
+        select.phase-select:focus { border-color:var(--plan); }
+        select.phase-select:disabled { opacity:0.5; cursor:not-allowed; }
+
+        .textarea-label { font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--txt-3); margin-bottom:6px; }
+
+        /* ─── ACTIONS ROW ─── */
+        .actions-row { display:flex; gap:1rem; flex-wrap:wrap; padding-top:1rem; border-top:1px solid var(--border); margin-top:1rem; }
+
+        /* ─── STATUS BADGE ─── */
+        .global-badge {
+            display:inline-flex; align-items:center; gap:8px;
+            padding:0.4rem 1rem; border-radius:30px;
+            background:hsla(var(--plan-h),90%,60%,0.1);
+            border:1px solid hsla(var(--plan-h),90%,60%,0.25);
+            color:var(--plan); font-size:0.8rem; font-weight:500;
+        }
+
+        /* ─── INFO SECTION ─── */
+        .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:2rem; }
+        @media(max-width:640px){ .info-grid{grid-template-columns:1fr;} }
+        .info-title { font-family:'Syne',sans-serif; font-size:0.95rem; font-weight:700; color:var(--txt); margin-bottom:0.75rem; }
+        .info-text { font-size:0.875rem; color:var(--txt-2); line-height:1.75; }
+        .benefit-list { list-style:none; }
+        .benefit-list li { display:flex; align-items:center; gap:10px; color:var(--txt-2); font-size:0.875rem; margin-bottom:0.6rem; }
+        .benefit-list li::before { content:''; width:6px;height:6px;border-radius:50%;background:var(--do);flex-shrink:0; }
+
+        /* ─── FOOTER ─── */
+        footer {
+            border-top:1px solid var(--border); text-align:center;
+            padding:2rem; color:var(--txt-3); font-size:0.8rem;
+        }
+
+        /* ─── ANIMATIONS ─── */
+        @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+        .fade-up { opacity:0; animation:fadeUp 0.55s cubic-bezier(.22,1,.36,1) forwards; }
+        .delay-1{ animation-delay:0.08s }
+        .delay-2{ animation-delay:0.16s }
+        .delay-3{ animation-delay:0.24s }
+        .delay-4{ animation-delay:0.32s }
+        .delay-5{ animation-delay:0.40s }
+
+        /* ─── SVG WHEEL ANIMATION ─── */
+        @keyframes spin-slow { to { transform:rotate(360deg); } }
+        .wheel-ring { transform-origin:110px 110px; animation:spin-slow 20s linear infinite; }
+
+        /* ─── RESPONSIVE NAV ─── */
+        .nav-toggle { display:none; background:none;border:none;color:var(--txt);font-size:1.3rem;cursor:pointer; }
+        @media(max-width:900px){
+            .nav-links { display:none; }
+            .nav-toggle { display:block; }
+            .nav-links.open {
+                display:flex; flex-direction:column;
+                position:absolute; top:100%; left:0; right:0;
+                background:var(--bg-glass); backdrop-filter:blur(20px);
+                border-bottom:1px solid var(--border);
+                padding:1rem 2rem;
+            }
+            .hero { grid-template-columns:1fr; }
+            .load-row { grid-template-columns:1fr; }
+        }
+
+        /* ─── SEPARATOR ─── */
+        .sep { height:1px;background:var(--border); margin:1.5rem 0; }
+
+        .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+        @media(max-width:600px){ .grid-2{grid-template-columns:1fr;} }
+
+        /* ─── ALERT ─── */
+        .alert {
+            border-radius:10px; padding:0.9rem 1.2rem;
+            display:flex; align-items:center; gap:10px;
+            font-size:0.875rem; margin-bottom:1.25rem;
+        }
+        .alert-warning { background:hsla(var(--check-h),95%,60%,0.1); border:1px solid hsla(var(--check-h),95%,60%,0.3); color:var(--check); }
+    </style>
+</head>
+<body>
+
+<div class="glow-bg">
+    <span></span><span></span><span></span>
+</div>
+
+<div class="layout">
+    <!-- ─── NAVBAR ─── -->
+    <nav class="nav">
+        <a class="nav-brand" href="/dashboard">
+            <img src="/static/baba.png" alt="TAF" style="width:40px;height:40px;border-radius:8px;object-fit:contain;border:1px solid rgba(255,255,255,.15);box-shadow:0 2px 10px rgba(52,152,219,.3);">
+            
+            AeroChange Manager 
+            <span class="chip"></span>
+        </a>
+        <button class="nav-toggle" onclick="this.nextElementSibling.classList.toggle('open')">
+            <i class="bi bi-list"></i>
+        </button>
+        <div class="nav-links">
+             <a href="{{ url_for('dashboard') }}"><i class="bi bi-speedometer2"></i> Tableau de bord </a>
+            <a href="/nouveau"><i class="bi bi-plus-circle"></i> Nouveau</a>
+           
+            <a href="/risque"><i class="bi bi-diagram-3"></i> Risque</a>
+             <a href="#" class="active"><i class="bi bi-arrow-repeat"></i> PDCA</a>
+            <a href="/registre"><i class="bi bi-archive"></i> Registre</a>
+            <div style="width:1px;height:20px;background:var(--border);margin:0 0.5rem;"></div>
+           
+        </div>
+    </nav>
+
+    <!-- ─── HERO ─── -->
+    <div class="hero">
+        <div>
+            <div class="hero-eyebrow">Amélioration Continue</div>
+            <h1>Cycle <span class="accent">PDCA</span><br>SGS Aéronautique</h1>
+            <p class="hero-sub">Planifier, Déployer, Contrôler, Agir — méthodologie systématique d'amélioration des processus de sécurité des vols.</p>
+        </div>
+        <div class="live-badge" id="globalStatusBadge">
+            <div class="live-dot"></div>
+            Suivi en temps réel
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- ─── WHEEL CARD ─── -->
+        <div class="card fade-up">
+            <div class="card-title"><i class="bi bi-arrow-repeat"></i> Cycle d'Amélioration Continue</div>
+
+            <div class="wheel-section">
+                <!-- SVG Wheel -->
+                <div class="wheel-svg-wrap">
+                    <svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                        </defs>
+                        <!-- Outer ring segments -->
+                        <g class="wheel-ring">
+                            <!-- Plan (top-right) -->
+                            <path d="M110 110 L110 20 A90 90 0 0 1 200 110 Z" fill="hsla(210,90%,60%,0.18)" stroke="hsla(210,90%,60%,0.5)" stroke-width="1"/>
+                            <!-- Do (bottom-right) -->
+                            <path d="M110 110 L200 110 A90 90 0 0 1 110 200 Z" fill="hsla(150,75%,55%,0.18)" stroke="hsla(150,75%,55%,0.5)" stroke-width="1"/>
+                            <!-- Check (bottom-left) -->
+                            <path d="M110 110 L110 200 A90 90 0 0 1 20 110 Z" fill="hsla(40,95%,60%,0.18)" stroke="hsla(40,95%,60%,0.5)" stroke-width="1"/>
+                            <!-- Act (top-left) -->
+                            <path d="M110 110 L20 110 A90 90 0 0 1 110 20 Z" fill="hsla(280,65%,65%,0.18)" stroke="hsla(280,65%,65%,0.5)" stroke-width="1"/>
+                        </g>
+                        <!-- Labels -->
+                        <text x="145" y="68" text-anchor="middle" fill="hsla(210,90%,70%,1)" font-family="Syne,sans-serif" font-weight="800" font-size="14">P</text>
+                        <text x="155" y="148" text-anchor="middle" fill="hsla(150,75%,65%,1)" font-family="Syne,sans-serif" font-weight="800" font-size="14">D</text>
+                        <text x="72" y="160" text-anchor="middle" fill="hsla(40,95%,70%,1)" font-family="Syne,sans-serif" font-weight="800" font-size="14">C</text>
+                        <text x="62" y="75" text-anchor="middle" fill="hsla(280,65%,75%,1)" font-family="Syne,sans-serif" font-weight="800" font-size="14">A</text>
+                        <!-- Center circle -->
+                        <circle cx="110" cy="110" r="40" fill="var(--bg-card)" stroke="var(--border)" stroke-width="1"/>
+                        <text x="110" y="105" text-anchor="middle" fill="var(--txt-2)" font-family="Syne,sans-serif" font-weight="700" font-size="8" letter-spacing="1">PDCA</text>
+                        <text x="110" y="119" text-anchor="middle" fill="var(--txt-3)" font-family="DM Sans,sans-serif" font-size="7">CYCLE</text>
+                        <!-- Arrow -->
+                        <circle cx="110" cy="22" r="5" fill="var(--plan)" filter="url(#glow)"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="wheel-steps">
+                        <div class="wheel-step ws-plan">
+                            <div class="ws-letter">P</div>
+                            <div class="ws-name">PLANIFIER</div>
+                            <div class="ws-desc">Définir les objectifs et processus à améliorer</div>
+                            <span class="ws-badge" id="planBadge"><i class="bi bi-circle"></i> En attente</span>
+                        </div>
+                        <div class="wheel-step ws-do">
+                            <div class="ws-letter">D</div>
+                            <div class="ws-name">DÉPLOYER</div>
+                            <div class="ws-desc">Mettre en œuvre le plan d'action</div>
+                            <span class="ws-badge" id="doBadge"><i class="bi bi-circle"></i> En attente</span>
+                        </div>
+                        <div class="wheel-step ws-check">
+                            <div class="ws-letter">C</div>
+                            <div class="ws-name">CONTRÔLER</div>
+                            <div class="ws-desc">Mesurer et analyser les résultats</div>
+                            <span class="ws-badge" id="checkBadge"><i class="bi bi-circle"></i> En attente</span>
+                        </div>
+                        <div class="wheel-step ws-act">
+                            <div class="ws-letter">A</div>
+                            <div class="ws-name">AGIR</div>
+                            <div class="ws-desc">Corriger, standardiser, relancer</div>
+                            <span class="ws-badge" id="actBadge"><i class="bi bi-circle"></i> En attente</span>
+                        </div>
+                    </div>
+
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressBar" style="width:0%"></div>
+                    </div>
+                    <div class="progress-labels">
+                        <span>0%</span>
+                        <span id="progressLabel">0 / 4 phases approuvées</span>
+                        <span>100%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── FORM CARD ─── -->
+        <div class="card fade-up delay-1">
+            <div class="card-title"><i class="bi bi-pencil-square"></i> Suivi PDCA</div>
+
+            <!-- Load change row -->
+            <div class="load-row" style="margin-bottom:1.25rem;">
+                <div>
+                    <div class="field-label"><i class="bi bi-search"></i> ID du changement</div>
+                    <input type="text" class="input" id="changeIdInput" placeholder="Ex: 1744289765">
+                    <div style="font-size:0.75rem;color:var(--txt-3);margin-top:5px;">L'identifiant apparaît dans le registre (première colonne)</div>
+                </div>
+                <div style="display:flex;align-items:flex-end;gap:0.75rem;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-load" id="loadChangeBtn">
+                        <i class="bi bi-folder-symlink"></i> Charger
+                    </button>
+                    <div id="cycleStatusDisplay">
+                        <span class="pill pill-wait"><i class="bi bi-hourglass"></i> Aucun chargement</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Change info -->
+            <div class="change-info" id="changeInfoCard">
+                <h6>Changement sélectionné</h6>
+                <div class="change-info-grid" id="changeDetails"></div>
+            </div>
+
+            <div class="sep"></div>
+
+            <form id="pdcaForm" method="post">
+                <!-- ID + Date -->
+                <div class="grid-2" style="margin-bottom:1.5rem;">
+                    <div>
+                        <div class="field-label"><i class="bi bi-clipboard-check"></i> Changement associé</div>
+                        <input type="text" class="input" name="changement" id="changementInput" placeholder="ID du changement" required>
+                    </div>
+                    <div>
+                        <div class="field-label"><i class="bi bi-calendar3"></i> Date de début</div>
+                        <input type="date" class="input" name="date" id="dateInput" required>
+                    </div>
+                </div>
+
+                <!-- ── PLAN ── -->
+                <div class="phase phase-plan fade-up delay-2">
+                    <div class="phase-head">
+                        <div class="phase-identity">
+                            <div class="phase-icon-wrap pi-plan"><i class="bi bi-clipboard-data"></i></div>
+                            <div>
+                                <div class="phase-name">P — Planifier</div>
+                                <div class="phase-sub">Définir objectifs, identifier problèmes, planifier actions</div>
+                            </div>
+                        </div>
+                        <span class="pill pill-wait" id="planPill"><i class="bi bi-circle"></i> En attente</span>
+                    </div>
+                    <div class="phase-body">
+                        <div class="select-wrap">
+                            <div class="select-label">Statut</div>
+                            <select class="phase-select" name="statut_plan" id="statut_plan" data-phase="plan">
+                                <option value="En attente">🔘 En attente</option>
+                                <option value="En cours">⚙️ En cours</option>
+                                <option value="Approuvé">✅ Approuvé</option>
+                                <option value="Rejeté">❌ Rejeté</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="textarea-label">Plan d'action détaillé</div>
+                            <textarea class="input" name="plan_texte" id="plan_texte"
+                                placeholder="Objectifs, processus à améliorer, ressources nécessaires, planning…"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── DO ── -->
+                <div class="phase phase-do fade-up delay-3">
+                    <div class="phase-head">
+                        <div class="phase-identity">
+                            <div class="phase-icon-wrap pi-do"><i class="bi bi-gear-wide-connected"></i></div>
+                            <div>
+                                <div class="phase-name">D — Déployer</div>
+                                <div class="phase-sub">Mettre en œuvre le plan, former les équipes, exécuter</div>
+                            </div>
+                        </div>
+                        <span class="pill pill-wait" id="doPill"><i class="bi bi-circle"></i> En attente</span>
+                    </div>
+                    <div class="phase-body">
+                        <div class="select-wrap">
+                            <div class="select-label">Statut</div>
+                            <select class="phase-select" name="statut_do" id="statut_do" data-phase="do">
+                                <option value="En attente">🔘 En attente</option>
+                                <option value="En cours">⚙️ En cours</option>
+                                <option value="Approuvé">✅ Approuvé</option>
+                                <option value="Rejeté">❌ Rejeté</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="textarea-label">Mise en œuvre</div>
+                            <textarea class="input" name="do_texte" id="do_texte"
+                                placeholder="Formations réalisées, actions déployées, équipes impliquées…"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── CHECK ── -->
+                <div class="phase phase-check fade-up delay-4">
+                    <div class="phase-head">
+                        <div class="phase-identity">
+                            <div class="phase-icon-wrap pi-check"><i class="bi bi-bar-chart-line"></i></div>
+                            <div>
+                                <div class="phase-name">C — Contrôler</div>
+                                <div class="phase-sub">Mesurer résultats, analyser écarts, évaluer efficacité</div>
+                            </div>
+                        </div>
+                        <span class="pill pill-wait" id="checkPill"><i class="bi bi-circle"></i> En attente</span>
+                    </div>
+                    <div class="phase-body">
+                        <div class="select-wrap">
+                            <div class="select-label">Statut</div>
+                            <select class="phase-select" name="statut_check" id="statut_check" data-phase="check">
+                                <option value="En attente">🔘 En attente</option>
+                                <option value="En cours">⚙️ En cours</option>
+                                <option value="Approuvé">✅ Approuvé</option>
+                                <option value="Rejeté">❌ Rejeté</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="textarea-label">Analyse des résultats</div>
+                            <textarea class="input" name="check_texte" id="check_texte"
+                                placeholder="Mesures effectuées, indicateurs, écarts constatés…"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── ACT ── -->
+                <div class="phase phase-act fade-up delay-5">
+                    <div class="phase-head">
+                        <div class="phase-identity">
+                            <div class="phase-icon-wrap pi-act"><i class="bi bi-arrow-repeat"></i></div>
+                            <div>
+                                <div class="phase-name">A — Agir</div>
+                                <div class="phase-sub">Standardiser améliorations, corriger, initier nouveau cycle</div>
+                            </div>
+                        </div>
+                        <span class="pill pill-wait" id="actPill"><i class="bi bi-circle"></i> En attente</span>
+                    </div>
+                    <div class="phase-body">
+                        <div class="select-wrap">
+                            <div class="select-label">Statut</div>
+                            <select class="phase-select" name="statut_act" id="statut_act" data-phase="act">
+                                <option value="En attente">🔘 En attente</option>
+                                <option value="En cours">⚙️ En cours</option>
+                                <option value="Approuvé">✅ Approuvé</option>
+                                <option value="Rejeté">❌ Rejeté</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="textarea-label">Actions correctives & standardisation</div>
+                            <textarea class="input" name="act_texte" id="act_texte"
+                                placeholder="Actions correctives, standardisation, prochaines étapes…"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="hidden" name="cloture" id="clotureFlag" value="0">
+
+                <div class="actions-row">
+                    <button type="submit" name="action" value="save" class="btn btn-save" id="saveBtn">
+                        <i class="bi bi-save2"></i> Enregistrer la progression
+                    </button>
+                    <button type="button" id="clotureBtn" class="btn btn-close-cycle" disabled>
+                        <i class="bi bi-lock-fill"></i> Clôturer le cycle
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ─── INFO CARD ─── -->
+        <div class="card fade-up">
+            <div class="info-grid">
+                <div>
+                    <div class="info-title"><i class="bi bi-info-circle" style="color:var(--plan)"></i> À propos du PDCA</div>
+                    <p class="info-text">Le cycle PDCA (Plan-Do-Check-Act) est une méthode d'amélioration continue permettant d'optimiser les processus de manière systématique. Dans le cadre du SGS, il garantit la qualité et la sécurité des changements techniques, conforme aux standards <strong style="color:var(--txt)">ISO 9001</strong>.</p>
+                </div>
+                <div>
+                    <div class="info-title"><i class="bi bi-lightning-charge" style="color:var(--check)"></i> Bénéfices clés</div>
+                    <ul class="benefit-list">
+                        <li>Amélioration continue des processus</li>
+                        <li>Réduction des risques opérationnels</li>
+                        <li>Optimisation des ressources</li>
+                        <li>Standardisation des bonnes pratiques</li>
+                        <li>Documentation traçable des améliorations</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div>Système de Gestion PDCA — AeroChange SGS · Version Opérationnelle</div>
+        </footer>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    /* ─── elements ─── */
+    const phaseSelects  = document.querySelectorAll('.phase-select');
+    const clotureBtn    = document.getElementById('clotureBtn');
+    const clotureFlag   = document.getElementById('clotureFlag');
+    const form          = document.getElementById('pdcaForm');
+    const saveBtn       = document.getElementById('saveBtn');
+    const progressBar   = document.getElementById('progressBar');
+    const progressLabel = document.getElementById('progressLabel');
+    const loadBtn       = document.getElementById('loadChangeBtn');
+    const changeIdInput = document.getElementById('changeIdInput');
+    const changementInput  = document.getElementById('changementInput');
+    const dateInput     = document.getElementById('dateInput');
+    const changeInfoCard   = document.getElementById('changeInfoCard');
+    const changeDetails    = document.getElementById('changeDetails');
+    const cycleStatusDisplay = document.getElementById('cycleStatusDisplay');
+    const globalBadge   = document.getElementById('globalStatusBadge');
+
+    let isClosed = false;
+
+    /* ─── auto-load from sessionStorage ─── */
+    const pendingId = sessionStorage.getItem('pendingChangeId');
+    if (pendingId) {
+        changeIdInput.value = pendingId;
+        sessionStorage.removeItem('pendingChangeId');
+        setTimeout(() => loadBtn.click(), 120);
+    }
+
+    /* ─── default date ─── */
+    if (!dateInput.value) {
+        dateInput.value = new Date().toISOString().split('T')[0];
+    }
+
+    /* ─── pill helpers ─── */
+    const pillMap = {
+        'En attente': ['pill-wait',   '<i class="bi bi-circle"></i>'],
+        'En cours':   ['pill-prog',   '<i class="bi bi-arrow-repeat"></i>'],
+        'Approuvé':   ['pill-appr',   '<i class="bi bi-check-circle-fill"></i>'],
+        'Rejeté':     ['pill-reject', '<i class="bi bi-x-circle"></i>'],
+    };
+
+    function setPill(el, value) {
+        el.className = 'pill';
+        const [cls, icon] = pillMap[value] || pillMap['En attente'];
+        el.classList.add(cls);
+        el.innerHTML = icon + ' ' + value;
+    }
+
+    function setBadge(el, value) {
+        el.className = 'ws-badge';
+        el.innerHTML = '<i class="bi bi-circle"></i> ' + value;
+        if (value === 'Approuvé') el.style.color = 'var(--do)';
+        else if (value === 'En cours') el.style.color = 'var(--check)';
+        else el.style.color = 'var(--txt-3)';
+    }
+
+    /* ─── update UI ─── */
+    function updateUI() {
+        if (isClosed) return;
+
+        let approved = 0;
+        phaseSelects.forEach(sel => {
+            const phase = sel.dataset.phase;
+            const val   = sel.value;
+
+            setPill(document.getElementById(phase + 'Pill'), val);
+            setBadge(document.getElementById(phase + 'Badge'), val);
+            if (val === 'Approuvé') approved++;
+        });
+
+        const pct = Math.round((approved / 4) * 100);
+        progressBar.style.width = pct + '%';
+        progressLabel.textContent = approved + ' / 4 phases approuvées';
+
+        if (approved === 4) {
+            clotureBtn.disabled = false;
+            clotureBtn.innerHTML = '<i class="bi bi-check2-circle"></i> Clôturer le cycle';
+        } else {
+            clotureBtn.disabled = true;
+            clotureBtn.innerHTML = '<i class="bi bi-lock-fill"></i> Clôture disponible quand 4 phases ✅';
+        }
+    }
+
+    phaseSelects.forEach(sel => sel.addEventListener('change', updateUI));
+    updateUI();
+
+    /* ─── disable all ─── */
+    function disableAll(state) {
+        ['plan_texte','do_texte','check_texte','act_texte'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.disabled = state;
+        });
+        phaseSelects.forEach(s => s.disabled = state);
+        saveBtn.disabled = state;
+        clotureBtn.disabled = true;
+
+        if (state) {
+            globalBadge.innerHTML = '<div class="live-dot" style="background:var(--danger)"></div> Cycle clôturé — Lecture seule';
+            globalBadge.style.background = 'rgba(239,68,68,0.1)';
+            globalBadge.style.borderColor = 'rgba(239,68,68,0.3)';
+            globalBadge.style.color = 'var(--danger)';
+        } else {
+            globalBadge.innerHTML = '<div class="live-dot"></div> Suivi en temps réel';
+            globalBadge.style.background = '';
+            globalBadge.style.borderColor = '';
+            globalBadge.style.color = '';
+        }
+    }
+
+    /* ─── load change ─── */
+    async function loadChangeData() {
+        const id = changeIdInput.value.trim();
+        if (!id) { alert('Veuillez entrer un ID de changement.'); return; }
+
+        loadBtn.disabled = true;
+        loadBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Chargement…';
+
+        try {
+            const res = await fetch('/get_all_changes');
+            const changes = await res.json();
+            const change = changes.find(c => c.id == id);
+
+            if (!change) {
+                cycleStatusDisplay.innerHTML = '<span class="pill pill-wait"><i class="bi bi-x-circle"></i> Non trouvé</span>';
+                changeInfoCard.style.display = 'none';
+                alert('Changement introuvable. Vérifiez l\'ID.');
+                return;
+            }
+
+            isClosed = change.pdca?.cloture === true;
+            changementInput.value = id;
+
+            /* show info */
+            changeInfoCard.style.display = 'block';
+            changeDetails.innerHTML = `
+                <div class="ci-item"><strong>${change.titre || '—'}</strong><br>${change.type || '—'}</div>
+                <div class="ci-item">Responsable: <strong>${change.responsable || '—'}</strong><br>Créé le: <strong>${change.date_creation || '—'}</strong></div>
+            `;
+
+            /* fill pdca fields */
+            const p = change.pdca || {};
+            document.getElementById('plan_texte').value  = p.plan_texte  || '';
+            document.getElementById('statut_plan').value = p.plan_statut || 'En attente';
+            document.getElementById('do_texte').value    = p.do_texte    || '';
+            document.getElementById('statut_do').value   = p.do_statut   || 'En attente';
+            document.getElementById('check_texte').value = p.check_texte || '';
+            document.getElementById('statut_check').value= p.check_statut|| 'En attente';
+            document.getElementById('act_texte').value   = p.act_texte   || '';
+            document.getElementById('statut_act').value  = p.act_statut  || 'En attente';
+
+            if (isClosed) {
+                cycleStatusDisplay.innerHTML = '<span class="pill pill-closed"><i class="bi bi-lock-fill"></i> Clôturé</span>';
+                disableAll(true);
+                alert('⚠️ Ce cycle PDCA est clôturé. Mode lecture seule.');
+            } else {
+                cycleStatusDisplay.innerHTML = '<span class="pill pill-prog"><i class="bi bi-arrow-repeat"></i> En cours</span>';
+                disableAll(false);
+            }
+
+            updateUI();
+
+        } catch(err) {
+            console.error(err);
+            alert('Erreur lors du chargement.');
+        } finally {
+            loadBtn.disabled = false;
+            loadBtn.innerHTML = '<i class="bi bi-folder-symlink"></i> Charger';
+        }
+    }
+
+    loadBtn.addEventListener('click', loadChangeData);
+
+    /* ─── cloture ─── */
+    clotureBtn.addEventListener('click', function() {
+        if (clotureBtn.disabled || isClosed) return;
+        if (confirm('⚠️ Toutes les phases sont approuvées.\n\nVoulez-vous vraiment clôturer ce cycle PDCA ?\n\nCette action est irréversible.')) {
+            clotureFlag.value = '1';
+            form.submit();
+        }
+    });
+
+    /* ─── form submit ─── */
+    form.addEventListener('submit', function(e) {
+        if (e.submitter?.id === 'saveBtn') clotureFlag.value = '0';
+        if (!changementInput.value.trim()) {
+            e.preventDefault();
+            alert('Veuillez charger un changement valide.');
+            return;
+        }
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Enregistrement…';
+    });
+});
+</script>
+</body>
+</html>

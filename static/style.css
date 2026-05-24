@@ -1,0 +1,40 @@
+body{font-family:Inter;background:#eef3f9}
+
+.card-box{
+ background:white;
+ padding:25px;
+ border-radius:18px;
+ box-shadow:0 10px 30px rgba(0,0,0,.15)
+}
+
+td,th{
+ text-align:center;
+ font-weight:700;
+}
+
+.cell{
+ width:90px;
+ height:70px;
+ font-size:18px;
+ border:2px solid #ffffff !important;
+}
+
+.r{
+ background:#ff2f2f !important;
+ color:white !important;
+}
+
+.j{
+ background:#ffd600 !important;
+ color:black !important;
+}
+
+.v{
+ background:#00c853 !important;
+ color:white !important;
+}
+
+thead th{
+ background:#0a3d6f !important;
+ color:white !important;
+}
